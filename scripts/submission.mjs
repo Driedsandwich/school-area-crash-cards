@@ -193,7 +193,7 @@ const cityStatuses = Object.fromEntries(Object.keys(AREA_NAMES).map(kind => {
   const { crash_ids, scope, ...statuses } = ranking.gaps_by_kind[kind];
   return [kind, { assigned: ranking.groups[kind].reduce((sum, row) => sum + row.count, 0), ...statuses }];
 }));
-const headlineScope = `歩行者・自転車・駆動補助機付自転車が関わった全年齢の事故（${selectedConditions.replaceAll('　', '、')}）`;
+const headlineScope = `警察庁の${crashes.coverage.file_years.join('・')}年本票を使用。歩行者・自転車・駆動補助機付自転車が関わった全年齢の事故が対象。既定条件は${selectedConditions.replaceAll('　', '、')}（日本時間、開始時刻を含み終了時刻を含まない）。`;
 const facts = {
   data_version: areas.data_version,
   scope: { ...crashes.scope, ...crashes.coverage, boundary_sources: areas.sources.filter(source => source.id.startsWith('A')) },
@@ -227,9 +227,9 @@ const facts = {
     tsc_errors: 0,
   },
   headline_candidates: [
-    { value: matching.length, unit: '件', counted: `高松市全体の${headlineScope}。学区を確定できなかった事故も含む。` },
-    { value: areas.areas.length, unit: '校区', counted: `高松市で地図と印刷カルテを用意した2023年度の学区。小学校区${inputs.es.areas.length}と中学校区${inputs.jh.areas.length}の合計。` },
-    { value: example.summary.count, unit: '件', counted: `${example.area.name}の学区に確定した${headlineScope}。` },
+    { value: matching.length, unit: '件', counted: `高松市全体で既定条件に該当した事故の件数。学区を確定できなかった事故も含む。${headlineScope}` },
+    { value: areas.areas.length, unit: '学区', counted: `高松市で地図とA4の点検カルテを用意した2023年度の学区。小学校区${inputs.es.areas.length}と中学校区${inputs.jh.areas.length}の合計。` },
+    { value: example.summary.count, unit: '件', counted: `${example.area.name}の学区に確定した事故のうち、既定条件に該当する件数。${headlineScope}` },
   ],
   delivery: {
     site_bytes: totalBytes(siteFiles), processed_bytes: totalBytes(processed),
@@ -239,7 +239,11 @@ const facts = {
     default_print_pages_a4: browser.viewports[390].print_default.pages,
   },
   assumptions: {
-    conditions: DEFAULT_CONDITIONS, method: example.method, limitations: example.limitations,
+    conditions: DEFAULT_CONDITIONS, method: example.method,
+    limitations: [
+      ...example.limitations,
+      '件数順は小学校区・中学校区それぞれの確定件数の降順。危険度の順位ではない。0件から安全性は判定できません。',
+    ],
     modes_can_overlap: true, times_include_start_exclude_end: true,
     count_levels_separately: true, normalized_by_traffic: false,
   },

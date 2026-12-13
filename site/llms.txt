@@ -7,7 +7,7 @@
 - [API 目次 / API index](https://driedsandwich.github.io/school-area-crash-cards/api/v1/index.json): `cards[area_id]` から既定条件のカルテへの相対パスを取得。Resolve returned paths relative to this index.
 - [学区 / Areas](https://driedsandwich.github.io/school-area-crash-cards/api/v1/areas.json): `kind` は `es`（小学校区）または `jh`（中学校区）。School names, school codes and GeoJSON geometries for both levels.
 - [事故 / Crashes](https://driedsandwich.github.io/school-area-crash-cards/api/v1/crashes.json): 高松市の2025年本票から画面・集計に必要な項目を抽出。Source file year and occurrence year differ.
-- [件数順 / Counts](https://driedsandwich.github.io/school-area-crash-cards/api/v1/ranking.json): 既定条件、種別内で件数降順。Sort by count descending then area ID. These counts use no exposure denominator.
+- [件数順 / Counts](https://driedsandwich.github.io/school-area-crash-cards/api/v1/ranking.json): 既定条件で学区種別ごとに確定件数の降順。同数は学区ID順。危険度の順位ではない。 / Confirmed crash counts in descending order within each school level, with ties sorted by area ID. This is not a risk ranking.
 - [OpenAPI 3.1](https://driedsandwich.github.io/school-area-crash-cards/openapi.json): GET のみ / GET only.
 
 ## 日本語

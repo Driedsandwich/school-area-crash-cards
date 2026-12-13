@@ -179,7 +179,7 @@ textarea::placeholder { color: var(--muted); }
   .condition-lines { margin-top: 1mm; }
   .map-frame { margin-block: 1.3mm 1mm; }
   .map-frame svg { height: 76mm; max-height: none; }
-  .paper:has(#print-memo:not(:empty)) .map-frame svg { height: 68mm; }
+  .paper:has(#print-memo:not(:empty)) .map-frame svg { height: 62mm; }
   .numbers { margin-top: 2mm; padding: 1.5mm 3mm; }
   .total strong { font-size: 25pt; }
   .total p, .breakdown h3, .modes-count, .count-note { font-size: 9.5pt; }
