@@ -3,11 +3,12 @@
 > 高松市で学校・PTAが通学路の安全点検を準備するための、学区別の事故地点と件数。
 > Crash locations and counts by school area in Takamatsu, Japan, for school and PTA safety inspections.
 
-- [API 目次 / API index](./api/v1/index.json): `cards[area_id]` から既定条件のカルテへの相対パスを取得。Resolve returned paths relative to this index.
-- [学区 / Areas](./api/v1/areas.json): `kind` は `es`（小学校区）または `jh`（中学校区）。School names, school codes and GeoJSON geometries for both levels.
-- [事故 / Crashes](./api/v1/crashes.json): 高松市の2025年本票から画面・集計に必要な項目を抽出。Source file year and occurrence year differ.
-- [件数順 / Counts](./api/v1/ranking.json): 既定条件、種別内で件数降順。Sort by count descending then area ID. These counts use no exposure denominator.
-- [OpenAPI 3.1](./openapi.json): GET のみ / GET only.
+- [作品 / Website](https://driedsandwich.github.io/school-area-crash-cards/)
+- [API 目次 / API index](https://driedsandwich.github.io/school-area-crash-cards/api/v1/index.json): `cards[area_id]` から既定条件のカルテへの相対パスを取得。Resolve returned paths relative to this index.
+- [学区 / Areas](https://driedsandwich.github.io/school-area-crash-cards/api/v1/areas.json): `kind` は `es`（小学校区）または `jh`（中学校区）。School names, school codes and GeoJSON geometries for both levels.
+- [事故 / Crashes](https://driedsandwich.github.io/school-area-crash-cards/api/v1/crashes.json): 高松市の2025年本票から画面・集計に必要な項目を抽出。Source file year and occurrence year differ.
+- [件数順 / Counts](https://driedsandwich.github.io/school-area-crash-cards/api/v1/ranking.json): 既定条件、種別内で件数降順。Sort by count descending then area ID. These counts use no exposure denominator.
+- [OpenAPI 3.1](https://driedsandwich.github.io/school-area-crash-cards/openapi.json): GET のみ / GET only.
 
 ## 日本語
 

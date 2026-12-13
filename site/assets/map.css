@@ -1,8 +1,14 @@
 .map-background { fill: #f2f7f9; }
-.map-context { fill: #e3eef2; stroke: #9ebac6; stroke-width: 1.15; }
+.map-context { fill: #e3eef2; stroke: #627f8a; stroke-width: 1.15; }
 .map-outline { fill: #c4e6eb; stroke: #106779; stroke-width: 2.5; stroke-dasharray: 7 5; stroke-linejoin: round; }
 .map-point { fill: #064b5f; stroke: white; stroke-width: 2; }
 .map-selection { fill: none; stroke: #0a596b; stroke-width: 2.5; }
 .map-key { fill: white; stroke: #c8dbe2; }
 .map-instruments { fill: #17323d; font-size: 18px; font-weight: 700; }
 .map-scale { fill: none; stroke: #17323d; stroke-width: 2; }
+@media screen and (max-width: 600px) {
+  .map-point { r: 8px; stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
+  .map-context { stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .map-outline, .map-selection { stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .map-instruments { font-size: 22px; }
+}

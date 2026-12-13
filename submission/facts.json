@@ -181,12 +181,30 @@
     "total": 79,
     "passed": 79,
     "failed": 0,
-    "files": 4
+    "files": 4,
+    "tsc_errors": 0
   },
+  "headline_candidates": [
+    {
+      "value": 176,
+      "unit": "件",
+      "counted": "高松市全体の歩行者・自転車・駆動補助機付自転車が関わった全年齢の事故（2025年発生、平日（祝日を除く）、朝 07:00–09:00 ／ 夕 14:00–18:00）。学区を確定できなかった事故も含む。"
+    },
+    {
+      "value": 72,
+      "unit": "校区",
+      "counted": "高松市で地図と印刷カルテを用意した2023年度の学区。小学校区50と中学校区22の合計。"
+    },
+    {
+      "value": 15,
+      "unit": "件",
+      "counted": "新番丁小学校の学区に確定した歩行者・自転車・駆動補助機付自転車が関わった全年齢の事故（2025年発生、平日（祝日を除く）、朝 07:00–09:00 ／ 夕 14:00–18:00）。"
+    }
+  ],
   "delivery": {
-    "site_bytes": 9840642,
+    "site_bytes": 9843078,
     "processed_bytes": 1971474,
-    "site_and_processed_bytes": 11812116,
+    "site_and_processed_bytes": 11814552,
     "api_files": 76,
     "card_files": 72,
     "overflow_390_px": 0,

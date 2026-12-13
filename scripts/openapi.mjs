@@ -30,7 +30,7 @@ export const openapi = {
     title: '学区別 歩行者・自転車事故カルテ | School-area crash cards', version: '1.0.0',
     description: '高松市の学校区と事故の発生地点による集計。静的な JSON。Takamatsu crash-location summaries, served as static JSON.',
   },
-  servers: [{ url: './api/v1' }],
+  servers: [{ url: 'https://driedsandwich.github.io/school-area-crash-cards/api/v1' }],
   paths: {
     '/index.json': operation('getIndex', 'ファイルの一覧と学区ID別カルテの相対パス。Start here for file paths.', 'Index'),
     '/areas.json': operation('getAreas', '2023年度の小・中学校区。School names, codes and GeoJSON MultiPolygon geometries.', 'Areas'),

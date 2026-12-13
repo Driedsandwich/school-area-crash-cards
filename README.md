@@ -4,41 +4,43 @@
 
 ## ブラウザーで使う
 
+[作品の公開予定URL](https://driedsandwich.github.io/school-area-crash-cards/)
+
 1. **学区を選ぶ**で小・中学校区を切り替え、学校名を選びます。
 2. 地図の破線と点で学区と事故地点を見ます。「事故の日時と根拠ID」から個別の点を確認できます。
 3. **集計条件を変更**で発生年、平日だけか、時間帯、形態を選べます。点検の確認欄とメモは、ページを開いている間、学区別に保持します。
 4. **印刷する**でカルテを印刷します。印刷ダイアログでは A4 縦・倍率 100%・ブラウザーのヘッダーとフッターなしを選びます。
 
-配信済みのページはブラウザーだけで使えます。`site/` をそのまま静的ホストで配信する構成です。相対パスのみを使うため GitHub Pages のプロジェクト配下にも置けます。GitHub Pages で公開する場合は `site/` の中身を公開ルートに指定します。公開と審査期間中の運用は未実施です。[GitHub Pages の公式手順](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+GitHub の Settings → Pages で公開元に **GitHub Actions** を選びます。`main` への push または Actions の「GitHub Pages」の手動実行で、`site/` の中身を配信します。[GitHub Pages の公式手順](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 手元で確認する場合は Node.js 20 以上で `npm run serve` を実行し、表示された localhost の URL を開きます。ローカルサーバーは Node.js の標準ライブラリのみで動きます。画面は同じ配信元の静的ファイルと JSON を読み、CDN・外部の地図タイル・解析・Cookie を使いません。メモはページを閉じると消えます。
 
 ## 静的 API
 
-配信ルートからの相対パスです。データ版、元ファイルの取得日時と SHA-256 の先頭12桁、出典、条件、根拠 ID を各応答に含めます。カルテと件数順には既定条件を適用します。一覧の `conditions: null` は絞り込み前のデータを示します。
+表のリンクは公開予定の取得先です。リポジトリ内では同じファイルを `site/` の下に置いています。データ版、元ファイルの取得日時と SHA-256 の先頭12桁、出典、条件、根拠 ID を各応答に含めます。カルテと件数順には既定条件を適用します。一覧の `conditions: null` は絞り込み前のデータを示します。
 
 | GET | 内容 |
 | --- | --- |
-| [`api/v1/index.json`](site/api/v1/index.json) | エンドポイント一覧と `cards[area_id]` の相対パス |
-| [`api/v1/areas.json`](site/api/v1/areas.json) | 小・中の区分、学校名、学校コード、GeoJSON の MultiPolygon 等 |
-| [`api/v1/crashes.json`](site/api/v1/crashes.json) | 高松市の本票を座標変換して、発生日時・形態・根拠・集計に必要な項目を配信 |
-| [`api/v1/cards/es:37201:B137220100014.json`](site/api/v1/cards/es:37201:B137220100014.json) | 新番丁小学校の既定条件のカルテ。計72ファイル |
-| [`api/v1/ranking.json`](site/api/v1/ranking.json) | 小・中それぞれの確定件数の降順。同数は学区ID順 |
+| [`api/v1/index.json`](https://driedsandwich.github.io/school-area-crash-cards/api/v1/index.json) | エンドポイント一覧と `cards[area_id]` の相対パス |
+| [`api/v1/areas.json`](https://driedsandwich.github.io/school-area-crash-cards/api/v1/areas.json) | 小・中の区分、学校名、学校コード、GeoJSON の MultiPolygon 等 |
+| [`api/v1/crashes.json`](https://driedsandwich.github.io/school-area-crash-cards/api/v1/crashes.json) | 高松市の本票を座標変換して、発生日時・形態・根拠・集計に必要な項目を配信 |
+| [`api/v1/cards/es:37201:B137220100014.json`](https://driedsandwich.github.io/school-area-crash-cards/api/v1/cards/es:37201:B137220100014.json) | 新番丁小学校の既定条件のカルテ。計72ファイル |
+| [`api/v1/ranking.json`](https://driedsandwich.github.io/school-area-crash-cards/api/v1/ranking.json) | 小・中それぞれの確定件数の降順。同数は学区ID順 |
 
-学区 ID は `es|jh:行政区域コード:学校コード`、事故根拠 ID は `ファイル年:警察庁都道府県コード:警察署等コード:本票番号` です。カルテの `summary.crash_ids` は確定事故、`summary.gaps.crash_ids` は条件に合う市全体の割当保留等の根拠です。個別条件の集計はブラウザーまたはローカル MCP で行います。[OpenAPI 3.1](site/openapi.json) · [日英のAI向けガイド](site/llms.txt)
+学区 ID は `es|jh:行政区域コード:学校コード`、事故根拠 ID は `ファイル年:警察庁都道府県コード:警察署等コード:本票番号` です。カルテの `summary.crash_ids` は確定事故、`summary.gaps.crash_ids` は条件に合う市全体の割当保留等の根拠です。個別条件の集計はブラウザーまたはローカル MCP で行います。[OpenAPI 3.1](https://driedsandwich.github.io/school-area-crash-cards/openapi.json) · [日英のAI向けガイド](https://driedsandwich.github.io/school-area-crash-cards/llms.txt)
 
 ## MCP
 
 `npm ci` の後に `node mcp/server.mjs` を実行すると、標準入出力で接続できます。`list_areas` は学校区の一覧、`area_card` は学区と条件を指定したカルテ、`compare_areas` は指定した学区を共通条件で集計します。書き込みやネット接続を行う道具はありません。同梱の静的 API の入力とブラウザーの計算モジュールを使います。
 
-Claude Desktop など、stdio 対応クライアントの MCP サーバー設定例です。`/absolute/path/…` を手元の絶対パスに置き換えます。GUI が Node.js を検索できない場合は `command` に Node.js の絶対パスを指定します。
+Claude Desktop など、stdio 対応クライアントの MCP サーバー設定例です。「リポジトリの絶対パス」は手元に置いた `school-area-crash-cards` フォルダの絶対パスに差し替えます。GUI が Node.js を検索できない場合は `command` に Node.js の絶対パスを指定します。公開ページから静的データを取得する場合の入口は [API 目次](https://driedsandwich.github.io/school-area-crash-cards/api/v1/index.json) です。
 
 ```json
 {
   "mcpServers": {
     "school-area-crash-cards": {
       "command": "node",
-      "args": ["/absolute/path/school-area-crash-cards/mcp/server.mjs"]
+      "args": ["リポジトリの絶対パス/mcp/server.mjs"]
     }
   }
 }
@@ -62,18 +64,19 @@ Claude Desktop など、stdio 対応クライアントの MCP サーバー設定
 
 ```sh
 npm ci
+npm run prepare:data
 npm run build
 npm test
 npx tsc --noEmit
 ```
 
-`npm run build` は抽出データのハッシュを照合し、`data/processed/` と `site/api/v1/` の JSON とブラウザー計算モジュールを生成します。ビルドと試験は配布データだけで動きます。`npm test` は UTF-8 の試験用 CSV を iconv-lite で CP932 に再符号化してから実行します。npm キャッシュは `.npm-cache/` に置きます。
+`npm run build` は抽出データのハッシュを照合し、`data/processed/` と `site/api/v1/` の JSON とブラウザー計算モジュールを生成します。初回は `npm run prepare:data` で台帳と同じ事故本票の抽出ファイルを復元します。以後、ビルドと試験には復元済みのファイルを使います。`npm test` は UTF-8 の試験用 CSV を iconv-lite で CP932 に再符号化してから実行します。npm キャッシュは `.npm-cache/` に置きます。
 
 原本から作り直すときは `npm run prepare:data` を実行します。配布元の CSV・ZIP・XLSX を `.raw-cache/` に取得し、バイト数と SHA-256 を照合して既存の `packages/crash-core/scripts/prepare-data.ts` を実行します。抽出物も元の台帳のハッシュと照合します。取得済み原本を使う場合は `npm run prepare:data -- --raw-dir /absolute/path/to/raw` を使います。検証の記録は `.checks/source-recheck.json` に出力します。原本の大きなファイルは配布対象外です。[ソース台帳](data/manifests/source-manifest.json) · [計算コアと原資料の照合記録](packages/crash-core/README.md)
 
 提出用の [画面写真](submission/screens/)、[説明資料用SVG](submission/figures/)、[件数・検査の実測値](submission/facts.json) を同梱しています。
 
-画面写真とブラウザー検査は `npx playwright install chromium` の後、`npm run check:browser` で再生成できます。既存の Chromium を使う場合は `CHROMIUM_EXECUTABLE` に実行ファイルの絶対パスを指定できます。`npm run submission` は `npm test` の結果と集計から図・実測値を生成します。
+画面写真と印刷検査は `npx playwright install chromium` の後、`npm run check:browser` で再生成できます。`npx playwright install webkit firefox` で追加した描画エンジンでも、390px幅の横はみ出しを測ります。既存の Chromium を使う場合は `CHROMIUM_EXECUTABLE` に実行ファイルの絶対パスを指定できます。`npm run submission` は検査結果と集計から図と実測値を生成します。入力した改行は印刷でも保持し、短い行が多いときは `↵` で改行位置を示します。
 
 ## 計算の条件と範囲
 

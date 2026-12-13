@@ -19,7 +19,7 @@
     <div class="shell masthead-inner">
       <div class="masthead-place">
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 5.5 9 3l6 2.5L20 3v15.5L15 21l-6-2.5L4 21V5.5ZM9 3v15.5m6-13V21" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        香川県 高松市
+        高松市
       </div>
       <span>通学路の安全点検</span>
     </div>
@@ -27,22 +27,21 @@
   <main class="shell">
     <header class="intro screen-only">
       <h1><span>学区別</span> 歩行者・自転車事故カルテ</h1>
-      <p>事故が起きた場所と件数を見て、点検で確認することをA4一枚にまとめます。</p>
-      <p class="intro-source">出典　警察庁 2025年交通事故本票・国土交通省 2023年度学校区を加工</p>
+      <p>学校名を選ぶと、事故地点の地図・件数・記入欄があるA4の点検カルテが開きます。</p>
     </header>
 
-    <section id="area-controls" class="controls screen-only" aria-labelledby="choose-title">
-      <div class="controls-heading">
-        <h2 id="choose-title">学区を選ぶ</h2>
-        <p>まず、小・中学校区を切り替えて学校名を選んでください。</p>
-      </div>
+    <section id="area-controls" class="controls screen-only" aria-label="学区を選ぶ" tabindex="-1">
       <div class="choose-row">
-        <div class="segments" role="group" aria-label="学校区の種別">
+        <div class="segments" role="group" aria-label="学区の種類">
           <button type="button" data-kind="es" aria-pressed="true" disabled>小学校区</button>
           <button type="button" data-kind="jh" aria-pressed="false" disabled>中学校区</button>
         </div>
-        <label class="school-label" for="school">学校名</label>
+        <label class="sr-only" for="school">学校名</label>
         <select id="school" disabled><option value="">データを読み込み中</option></select>
+        <button id="print" class="primary" type="button" hidden>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 15h10v6H7v-6Zm10-3h1" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          印刷する
+        </button>
       </div>
       <details id="conditions" hidden>
         <summary>集計条件を変更</summary>
@@ -52,7 +51,7 @@
             <option value="both">朝と夕</option><option value="morning">朝のみ</option><option value="afternoon">夕のみ</option><option value="all">終日</option>
           </select></label>
           <label class="check-option weekday"><input type="checkbox" id="weekdays">平日だけ（月〜金・祝日を除く）</label>
-          <fieldset class="modes"><legend>事故に関わった形態</legend>
+          <fieldset class="modes"><legend>事故に関わった人・自転車の種類</legend>
             <label class="check-option"><input type="checkbox" value="ped">歩行者</label>
             <label class="check-option"><input type="checkbox" value="bicycle">自転車</label>
             <label class="check-option"><input type="checkbox" value="ebike">駆動補助機付自転車</label>
@@ -69,19 +68,16 @@
     <section id="overview" class="overview screen-only" aria-labelledby="overview-title" hidden>
       <div class="section-head">
         <div><h2 id="overview-title">高松市の小学校区</h2><p id="overview-caption"></p></div>
-        <span class="area-key"><i class="context-key"></i>学区の境界</span>
+        <span class="area-key"><i class="context-key"></i>学区の境界線</span>
       </div>
       <figure class="map-frame overview-frame"><svg id="overview-map" role="img"></svg></figure>
       <div class="overview-bottom"><span id="district-counts"></span><span>学区境界は2023年度</span></div>
+      <p class="overview-source">地図の出典　国土交通省「国土数値情報」から高松市の学区境界を抜き出して表示。</p>
     </section>
 
     <article id="paper" class="paper" aria-labelledby="paper-title" hidden>
       <header class="paper-head">
-        <div><p class="paper-place" id="paper-place"></p><h2 id="paper-title"></h2></div>
-        <button id="print" class="primary screen-only" type="button">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 15h10v6H7v-6Zm10-3h1" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          印刷する
-        </button>
+        <p class="paper-place" id="paper-place"></p><h2 id="paper-title"></h2>
         <div class="condition-lines"><p id="conditions-line"></p><p id="modes-line"></p></div>
       </header>
       <p id="coverage-status" class="coverage-status" hidden></p>
@@ -89,30 +85,37 @@
         <div class="section-head paper-section-head"><h3 id="map-title">事故の発生地点</h3><span id="map-caption"></span></div>
         <figure class="map-frame"><svg id="card-map" role="img"></svg></figure>
         <div class="legend"><span><i class="outline-key"></i>選んだ学区</span><span><i class="context-key"></i>周辺の学区</span><span><i class="point-key"></i>事故地点</span></div>
+        <p class="map-note">道路・学校は非表示。点が重なるため件数は下へ。</p>
       </section>
       <section class="numbers" aria-label="事故件数">
-        <div class="total"><p>学区内の確定件数</p><strong id="total"></strong><span id="total-unit">件</span></div>
-        <dl id="modes-count" class="modes-count"></dl>
-      </section>
-      <p id="bands-count" class="bands-count"></p>
-      <p class="small-note">複数の形態が関わった事故は、形態別の内訳に重複します。</p>
-      <section class="gaps" aria-labelledby="gaps-title">
-        <div><h3 id="gaps-title">学区に確定できなかった事故</h3><p id="gaps-scope"></p></div>
-        <dl id="gaps-count" class="gaps-count"></dl>
+        <div class="total"><p>学区内の事故</p><strong id="total"></strong><span id="total-unit">件</span><p id="bands-count" class="bands-count"></p></div>
+        <div class="breakdown">
+          <h3>形態別内訳（重複あり）</h3>
+          <dl id="modes-count" class="modes-count"></dl>
+        </div>
+        <p class="count-note">総数は事故1件を1回、内訳は関わった形態ごと。</p>
       </section>
       <section class="inspection" aria-labelledby="inspection-title">
-        <div class="section-head"><h3 id="inspection-title">現地確認</h3><p class="screen-only">点検することを記入</p></div>
+        <h3 id="inspection-title">現地確認</h3>
         <div class="inspection-checks">
           <label class="check-option"><input id="sightline" type="checkbox"><span class="print-box" aria-hidden="true"></span>見通しを確保できているか</label>
           <label class="check-option"><input id="crossing" type="checkbox"><span class="print-box" aria-hidden="true"></span>横断を待つ場所があるか</label>
         </div>
         <label for="memo" class="memo-label">メモ <span class="screen-only">（160字まで）</span></label>
         <textarea id="memo" maxlength="160" rows="2" placeholder="点検に持ち寄る場所や気づき"></textarea>
-        <p id="print-memo" class="print-only"></p>
+        <div class="print-only memo-sheet">
+          <p id="memo-break-key" hidden>↵ は入力した改行</p>
+          <p id="print-memo"></p>
+        </div>
+      </section>
+      <section class="gaps" aria-labelledby="gaps-title">
+        <div><h3 id="gaps-title">学区を確定できなかった事故</h3><p id="gaps-scope"></p></div>
+        <dl id="gaps-count" class="gaps-count"></dl>
       </section>
       <footer class="paper-footer">
+        <h3>出典と集計の範囲</h3>
         <p>事故の発生地点を集計。年齢・移動目的による絞り込みはありません。件数は交通量で調整していません。</p>
-        <p>出典　警察庁「交通事故統計情報のオープンデータ」2025年本票、国土交通省「国土数値情報」2023年度学校区を抽出・照合・集計。</p>
+        <p>警察庁「交通事故統計情報のオープンデータ」2025年本票から高松市の事故を抜き出し、国土交通省「国土数値情報」の2023年度学区境界と照合して集計。</p>
         <p id="paper-version"></p>
       </footer>
     </article>
@@ -124,7 +127,6 @@
       <p class="small-note" id="fatal-count"></p>
     </details>
     <footer class="site-footer screen-only">
-      <p>学校・PTAのための通学路点検資料。境界と事故点の照合は、公開データの発生地点に基づきます。</p>
       <nav aria-label="データ資料"><a href="./api/v1/index.json">データ・出典</a><a href="./openapi.json">API仕様</a><a href="./llms.txt">AI向け案内</a></nav>
     </footer>
   </main>

@@ -6,27 +6,36 @@
         "viewport_px": 390,
         "document_px": 390,
         "body_px": 390,
-        "local_font_faces_loaded": 19,
+        "local_font_faces_loaded": 16,
         "overflow_px": 0
       },
       "initial_controls_px": {
         "[data-kind=\"es\"]": 44,
         "[data-kind=\"jh\"]": 44,
-        "#school": 48
+        "#school": 44
       },
       "selected": {
         "viewport_px": 390,
         "document_px": 390,
         "body_px": 390,
-        "local_font_faces_loaded": 29,
+        "local_font_faces_loaded": 30,
         "overflow_px": 0
       },
+      "selected_layout_top_px": {
+        "#school": 127,
+        "#print": 127,
+        "#paper": 228,
+        "#card-map": 378,
+        ".numbers": 613,
+        "#inspection-title": 750,
+        "#memo": 841
+      },
       "card_controls_px": {
-        "#print": 46,
+        "#print": 44,
         "#conditions summary": 44,
         "#evidence summary": 44,
         ".inspection label.check-option": 44,
-        "#memo": 69
+        "#memo": 90
       },
       "print_default": {
         "pages": 1,
@@ -34,8 +43,8 @@
         "height_pt": 841.91998
       },
       "filter_controls_px": {
-        "#year": 48,
-        "#period": 48,
+        "#year": 44,
+        "#period": 44,
         ".weekday": 44,
         ".modes label": 44,
         "#reset": 44
@@ -47,31 +56,49 @@
         "local_font_faces_loaded": 30,
         "overflow_px": 0
       },
+      "filters_layout_top_px": {
+        "#school": 127,
+        "#print": 127,
+        "#paper": 537,
+        "#card-map": 666,
+        ".numbers": 901,
+        "#inspection-title": 1038,
+        "#memo": 1129
+      },
       "evidence": {
         "viewport_px": 390,
         "document_px": 390,
         "body_px": 390,
-        "local_font_faces_loaded": 32,
+        "local_font_faces_loaded": 31,
         "overflow_px": 0
       },
       "partial_year": {
         "viewport_px": 390,
         "document_px": 390,
         "body_px": 390,
-        "local_font_faces_loaded": 33,
+        "local_font_faces_loaded": 32,
         "overflow_px": 0
       },
       "no_data": {
         "viewport_px": 390,
         "document_px": 390,
         "body_px": 390,
-        "local_font_faces_loaded": 33,
+        "local_font_faces_loaded": 32,
         "overflow_px": 0
       },
       "print_no_data_with_160_char_memo": {
         "pages": 1,
         "width_pt": 594.95996,
-        "height_pt": 841.91998
+        "height_pt": 841.91998,
+        "memo_chars": 160,
+        "line_breaks": 5
+      },
+      "print_dense_breaks_without_background": {
+        "pages": 1,
+        "width_pt": 594.95996,
+        "height_pt": 841.91998,
+        "memo_chars": 160,
+        "line_breaks": 80
       }
     },
     "1440": {
@@ -79,27 +106,36 @@
         "viewport_px": 1440,
         "document_px": 1440,
         "body_px": 1440,
-        "local_font_faces_loaded": 19,
+        "local_font_faces_loaded": 16,
         "overflow_px": 0
       },
       "initial_controls_px": {
         "[data-kind=\"es\"]": 44,
         "[data-kind=\"jh\"]": 44,
-        "#school": 48
+        "#school": 44
       },
       "selected": {
         "viewport_px": 1440,
         "document_px": 1440,
         "body_px": 1440,
-        "local_font_faces_loaded": 29,
+        "local_font_faces_loaded": 30,
         "overflow_px": 0
       },
+      "selected_layout_top_px": {
+        "#school": 89,
+        "#print": 89,
+        "#paper": 193,
+        "#card-map": 358,
+        ".numbers": 713,
+        "#inspection-title": 854,
+        "#memo": 944
+      },
       "card_controls_px": {
-        "#print": 46,
+        "#print": 44,
         "#conditions summary": 44,
         "#evidence summary": 44,
         ".inspection label.check-option": 44,
-        "#memo": 69
+        "#memo": 90
       },
       "print_default": {
         "pages": 1,
@@ -109,7 +145,22 @@
     }
   },
   "card_paths_checked": 72,
-  "browser_version": "159.0.8154.6",
+  "page_404": {
+    "missing_card_status": 404,
+    "return_path": "/school-area-crash-cards/"
+  },
+  "browser_version": "143.0.7499.4",
+  "contrast_ratios": {
+    "school_border": 4.27,
+    "memo_border": 4.27,
+    "context_boundary_on_fill": 3.61,
+    "context_boundary_on_map": 3.95,
+    "selected_boundary": 4.9,
+    "accident_point": 7.28,
+    "print_button_text": 6.08,
+    "note_text": 6.04,
+    "count_note_text": 5.2
+  },
   "overflow_390_px": 0,
   "external_requests": 0,
   "javascript_and_console_errors": 0,
@@ -118,5 +169,13 @@
     "/school-area-crash-cards/api/v1/crashes.json"
   ],
   "default_card_matches_api_in_browser": true,
-  "print_button_called_window_print": true
+  "print_button_called_window_print": true,
+  "other_engines_390": {
+    "webkit": {
+      "status": "not_installed"
+    },
+    "firefox": {
+      "status": "not_installed"
+    }
+  }
 }

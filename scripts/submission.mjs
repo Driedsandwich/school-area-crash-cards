@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import iconv from 'iconv-lite';
 import Papa from 'papaparse';
@@ -20,6 +21,11 @@ const [areas, crashes, ranking, inputs, testReport, browser, mapCss] = await Pro
 if (!testReport.success || testReport.numTotalTests !== testReport.numPassedTests) {
   throw new Error('A complete passing npm test run is needed to record the test counts.');
 }
+const typecheck = spawnSync(process.execPath, [fileURLToPath(new URL('node_modules/typescript/bin/tsc', repo)), '--noEmit'], {
+  cwd: repo, encoding: 'utf8',
+});
+if (typecheck.error) throw typecheck.error;
+if (typecheck.status !== 0) throw new Error(typecheck.stdout || typecheck.stderr || 'Type checking failed.');
 const fullReportPath = 'packages/crash-core/test/integration/full-report.json';
 const fullReportBytes = await readFile(new URL(fullReportPath, repo));
 if (sha256(fullReportBytes) !== manifest.artifacts.find(item => item.path === fullReportPath).sha256) {
@@ -70,7 +76,7 @@ function cardFigure(card) {
   const map = makeMap({ areas: areas.areas.filter(item => item.kind === area.kind), area, points });
   const title = `${area.name}の点検カルテ`;
   const { by_mode, gaps, by_time_band, count } = summary;
-  return svg(880, 868, title, `${count}件の事故地点、内訳と点検欄。`, `
+  return svg(880, 932, title, `${count}件の事故地点、内訳と点検欄。`, `
   ${node(34, 40, `香川県 高松市 ／ ${AREA_NAMES[area.kind]}`, 'small bold')}
   ${node(34, 83, title, 'title')}
   ${node(34, 115, selectedConditions)}
@@ -79,26 +85,29 @@ function cardFigure(card) {
   <svg x="35" y="160" width="810" height="363" viewBox="0 0 ${map.width} ${map.height}">${mapContent(map)}</svg>
   <rect x="35" y="542" width="22" height="12" rx="2" fill="#c4e6eb" stroke="#106779" stroke-width="2" stroke-dasharray="4 3"/>
   ${node(66, 554, '選んだ学区', 'small')}
-  <rect x="164" y="542" width="22" height="12" rx="2" fill="#e3eef2" stroke="#9ebac6"/>
+  <rect x="164" y="542" width="22" height="12" rx="2" fill="#e3eef2" stroke="#627f8a"/>
   ${node(195, 554, '周辺の学区', 'small')}
   <circle cx="306" cy="548" r="6" fill="#064b5f"/>
   ${node(319, 554, '事故地点', 'small')}
-  <rect x="34" y="568" width="812" height="77" rx="7" fill="#e4f0f3"/>
-  ${node(53, 596, '学区内の確定件数', 'small bold')}
-  ${node(53, 632, `${count} 件`, 'count')}
-  ${node(255, 600, Object.entries(MODE_NAMES).map(([key, name]) => `${name} ${by_mode[key]}件`).join(' ／ '))}
-  ${node(255, 627, by_time_band.map(band => `${labels[band.id]} ${band.count}件`).join(' ／ ') + '　　形態別は重複あり', 'small')}
-  ${node(34, 669, '学区に確定できなかった事故（同条件・高松市全体の小学校区）', 'small bold')}
-  ${node(34, 692, `境界1 m以内 ${gaps.boundary}件 ／ 未割当 ${gaps.unassigned}件 ／ 座標なし ${gaps.no_coordinate}件 ／ 複数学区 ${gaps.multiple}件`, 'small')}
-  <rect x="34" y="707" width="812" height="106" rx="6" fill="none" stroke="#b4cbd4"/>
+  ${node(34, 576, '道路・学校の位置は非表示。近い点は重なります。件数は下の集計で確認できます。', 'small')}
+  <rect x="34" y="588" width="812" height="107" rx="7" fill="#e4f0f3"/>
+  ${node(53, 611, '学区内の確定件数', 'small bold')}
+  ${node(53, 647, `${count} 件`, 'count')}
+  ${node(53, 677, by_time_band.map(band => `${labels[band.id]} ${band.count}件`).join(' ／ '), 'small')}
+  ${node(255, 612, '形態別内訳（重複あり）', 'small bold')}
+  ${node(255, 642, Object.entries(MODE_NAMES).map(([key, name]) => `${name} ${by_mode[key]}件`).join(' ／ '))}
+  ${node(255, 677, '総数は事故1件につき1回、内訳は関わった形態ごとに数えます。', 'small')}
+  <rect x="34" y="707" width="812" height="121" rx="6" fill="none" stroke="#cfdce1"/>
   ${node(49, 734, '現地確認', 'heading')}
-  <rect x="50" y="749" width="15" height="15" rx="2" fill="none" stroke="#456c7b"/>
-  ${node(73, 763, '見通しを確保できているか')}
-  <rect x="321" y="749" width="15" height="15" rx="2" fill="none" stroke="#456c7b"/>
-  ${node(344, 763, '横断を待つ場所があるか')}
-  ${node(49, 792, 'メモ', 'small bold')}
-  <path d="M90 793h735" stroke="#a6bfcb"/>
-  ${node(34, 843, sources, 'small')}
+  <rect x="50" y="746" width="15" height="15" rx="2" fill="none" stroke="#456c7b"/>
+  ${node(73, 760, '見通しを確保できているか')}
+  <rect x="321" y="746" width="15" height="15" rx="2" fill="none" stroke="#456c7b"/>
+  ${node(344, 760, '横断を待つ場所があるか')}
+  ${node(49, 791, 'メモ', 'small bold')}
+  <path d="M90 793h735m-735 21h735" stroke="#627f8a"/>
+  ${node(34, 852, '学区を確定できなかった事故（同じ条件・高松市全体の小学校区。上の件数には含まない）', 'small bold')}
+  ${node(34, 874, `境界から1 m以内 ${gaps.boundary}件 ／ 学区の外 ${gaps.unassigned}件 ／ 位置情報なし ${gaps.no_coordinate}件 ／ 複数の学区 ${gaps.multiple}件`, 'small')}
+  ${node(34, 907, sources, 'small')}
   `, mapCss);
 }
 
@@ -184,6 +193,7 @@ const cityStatuses = Object.fromEntries(Object.keys(AREA_NAMES).map(kind => {
   const { crash_ids, scope, ...statuses } = ranking.gaps_by_kind[kind];
   return [kind, { assigned: ranking.groups[kind].reduce((sum, row) => sum + row.count, 0), ...statuses }];
 }));
+const headlineScope = `歩行者・自転車・駆動補助機付自転車が関わった全年齢の事故（${selectedConditions.replaceAll('　', '、')}）`;
 const facts = {
   data_version: areas.data_version,
   scope: { ...crashes.scope, ...crashes.coverage, boundary_sources: areas.sources.filter(source => source.id.startsWith('A')) },
@@ -214,7 +224,13 @@ const facts = {
   tests: {
     command: 'npm test', total: testReport.numTotalTests, passed: testReport.numPassedTests,
     failed: testReport.numFailedTests, files: testReport.testResults.length,
+    tsc_errors: 0,
   },
+  headline_candidates: [
+    { value: matching.length, unit: '件', counted: `高松市全体の${headlineScope}。学区を確定できなかった事故も含む。` },
+    { value: areas.areas.length, unit: '校区', counted: `高松市で地図と印刷カルテを用意した2023年度の学区。小学校区${inputs.es.areas.length}と中学校区${inputs.jh.areas.length}の合計。` },
+    { value: example.summary.count, unit: '件', counted: `${example.area.name}の学区に確定した${headlineScope}。` },
+  ],
   delivery: {
     site_bytes: totalBytes(siteFiles), processed_bytes: totalBytes(processed),
     site_and_processed_bytes: totalBytes(siteFiles) + totalBytes(processed),
@@ -233,7 +249,7 @@ const facts = {
     takamatsu_preparation_report: 'packages/crash-core/test/integration/city-report.json',
     browser: 'submission/screens/check.json',
     tests_by_file: testReport.testResults.map(result => ({
-      path: result.name.replace(folder(''), ''),
+      path: relative(folder(''), result.name).replaceAll('\\', '/'),
       total: result.assertionResults.length,
       passed: result.assertionResults.filter(assertion => assertion.status === 'passed').length,
     })),

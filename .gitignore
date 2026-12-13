@@ -1,3 +1,4 @@
+# Local dependencies, caches and raw verification output
 node_modules/
 .npm-cache/
 .raw-cache/
@@ -5,3 +6,8 @@ node_modules/
 coverage/
 
 .npmrc
+playwright-report/
+test-results/
+# Prepared locally for offline builds and tests
+/packages/crash-core/data/takamatsu-honhyo-2025.cp932.csv
+/packages/crash-core/test/fixtures/crashes.cp932.csv

@@ -22,16 +22,17 @@ function bounds(polygons) {
 }
 
 export function makeMap({ areas, area, points = [], selectedId }) {
+  const width = area ? W : 480;
   const outline = area?.polygons;
   const base = bounds(outline ?? areas.flatMap(item => item.geometry.coordinates));
   const centerX = (base.west + base.east) / 2;
   const centerY = (base.south + base.north) / 2;
   const lonFactor = Math.cos(centerY * DEG);
-  const scale = Math.min(620 / Math.max(1e-8, (base.east - base.west) * lonFactor),
-    308 / Math.max(1e-8, base.north - base.south));
-  const project = ([lon, lat]) => [fixed(W / 2 + (lon - centerX) * lonFactor * scale), fixed(H / 2 - (lat - centerY) * scale)];
+  const scale = Math.min((width - 100) / Math.max(1e-8, (base.east - base.west) * lonFactor),
+    (area ? 308 : 344) / Math.max(1e-8, base.north - base.south));
+  const project = ([lon, lat]) => [fixed(width / 2 + (lon - centerX) * lonFactor * scale), fixed(H / 2 - (lat - centerY) * scale)];
   const viewport = {
-    west: centerX - W / (2 * scale * lonFactor), east: centerX + W / (2 * scale * lonFactor),
+    west: centerX - width / (2 * scale * lonFactor), east: centerX + width / (2 * scale * lonFactor),
     south: centerY - H / (2 * scale), north: centerY + H / (2 * scale),
   };
   function path(polygons) {
@@ -52,7 +53,7 @@ export function makeMap({ areas, area, points = [], selectedId }) {
   const meters = [5, 2, 1].map(step => step * magnitude).find(step => step <= maxMeters);
   const scaleWidth = fixed(meters * scale / (EARTH_RADIUS_M * DEG));
   return {
-    width: W, height: H, context, outline: outline ? path(outline) : '',
+    width, height: H, context, outline: outline ? path(outline) : '',
     points: points.filter(point => point.lat !== null && point.lon !== null).map(point => {
       const [x, y] = project([point.lon, point.lat]);
       return { x, y, id: point.crash_id, active: point.crash_id === selectedId };
@@ -62,16 +63,17 @@ export function makeMap({ areas, area, points = [], selectedId }) {
 }
 
 export function mapContent(map) {
-  return `<rect class="map-background" width="720" height="388"/>
+  const north = map.width - 45;
+  return `<rect class="map-background" width="${map.width}" height="${map.height}"/>
     <g fill-rule="evenodd">${map.context.map(path => `<path class="map-context" d="${path}"/>`).join('')}
     ${map.outline ? `<path class="map-outline" d="${map.outline}"/>` : ''}</g>
     <g class="map-points">${map.points.map(({ x, y, id, active }) => `
       ${active ? `<circle class="map-selection" cx="${x}" cy="${y}" r="13"/>` : ''}
       <circle class="map-point" cx="${x}" cy="${y}" r="6" data-crash-id="${xml(id)}"/>`).join('')}</g>
     <g class="map-instruments" aria-hidden="true">
-      <rect class="map-key" x="650" y="15" width="50" height="64" rx="8"/>
-      <text x="675" y="39" text-anchor="middle">N</text>
-      <path d="M675 47l-8 19 8-4 8 4z"/>
+      <rect class="map-key" x="${north - 25}" y="15" width="50" height="64" rx="8"/>
+      <text x="${north}" y="39" text-anchor="middle">N</text>
+      <path d="M${north} 47l-8 19 8-4 8 4z"/>
       <rect class="map-key" x="17" y="326" width="${Math.max(86, map.scaleWidth + 23)}" height="47" rx="7"/>
       <text x="28" y="348">${map.scaleLabel}</text>
       <path class="map-scale" d="M28 354v6h${map.scaleWidth}v-6"/>

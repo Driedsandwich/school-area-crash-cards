@@ -113,7 +113,7 @@ test('API discovers all files under a repository URL and OpenAPI describes GET o
   expect(files.sort()).toEqual(Object.keys(index.cards).map(id => `${id}.json`).sort());
   const openapi = await json('site/openapi.json');
   expect(openapi.openapi).toBe('3.1.0');
-  expect(openapi.servers).toEqual([{ url: './api/v1' }]);
+  expect(openapi.servers).toEqual([{ url: 'https://driedsandwich.github.io/school-area-crash-cards/api/v1' }]);
   for (const path of Object.values(openapi.paths)) expect(Object.keys(path)).toEqual(['get']);
   const origin = new URL('https://example.test/school-area-crash-cards/api/v1/index.json');
   for (const path of [...Object.values(index.endpoints), ...Object.values(index.cards), ...Object.values(index.documentation)]) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { createCalculator, DEFAULT_CONDITIONS } from '../site/assets/calculator.js';
 import { serve } from './serve.mjs';
 
@@ -63,14 +63,15 @@ async function controls(page, selectors) {
   }
   return heights;
 }
-async function printCheck(page, name) {
+async function printCheck(page, name, printBackground = true) {
   await page.emulateMedia({ media: 'print' });
   try {
     assert.equal(await page.locator('#paper').isVisible(), true);
     assert.equal(await page.locator('#print').isVisible(), false);
     assert.equal(await page.locator('#print-memo').isVisible(), true);
     assert.equal(await page.locator('#paper-version').isVisible(), true);
-    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true,
+    assert.equal(await page.locator('#print-memo').evaluate(node => getComputedStyle(node).whiteSpace), 'pre-wrap');
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground,
       path: fileURLToPath(new URL(`print-${name}.pdf`, checks)) });
     const syntax = pdf.toString('latin1');
     const pages = [...syntax.matchAll(/\/Type\s*\/Page\b/g)].length;
@@ -80,6 +81,74 @@ async function printCheck(page, name) {
     return { pages, width_pt: Number(w), height_pt: Number(h) };
   } finally {
     await page.emulateMedia({ media: 'screen' });
+  }
+}
+
+async function layout(page) {
+  const selectors = ['#school', '#print', '#paper', '#card-map', '.numbers', '#inspection-title', '#memo'];
+  return page.evaluate(selectors => Object.fromEntries(selectors.map(selector => [
+    selector, Math.round(document.querySelector(selector).getBoundingClientRect().top + window.scrollY),
+  ])), selectors);
+}
+
+async function contrastCheck(page) {
+  const ratios = await page.evaluate(() => {
+    const css = selector => getComputedStyle(document.querySelector(selector));
+    const luminance = color => color.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(channel => {
+      const s = Number(channel) / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (color, other) => {
+      const [dark, light] = [luminance(color), luminance(other)].sort((a, b) => a - b);
+      return (light + 0.05) / (dark + 0.05);
+    };
+    const paper = css('#paper').backgroundColor;
+    const boundary = css('#card-map .map-context');
+    return {
+      school_border: ratio(css('#school').borderTopColor, css('#school').backgroundColor),
+      memo_border: ratio(css('#memo').borderTopColor, paper),
+      context_boundary_on_fill: ratio(boundary.stroke, boundary.fill),
+      context_boundary_on_map: ratio(boundary.stroke, css('#card-map .map-background').fill),
+      selected_boundary: ratio(css('#card-map .map-outline').stroke, css('#card-map .map-outline').fill),
+      accident_point: ratio(css('#card-map .map-point').fill, css('#card-map .map-outline').fill),
+      print_button_text: ratio(css('#print').color, css('#print').backgroundColor),
+      note_text: ratio(css('.map-note').color, paper),
+      count_note_text: ratio(css('.count-note').color, css('.numbers').backgroundColor),
+    };
+  });
+  for (const [name, ratio] of Object.entries(ratios)) {
+    assert.ok(ratio >= (name.endsWith('_text') ? 4.5 : 3), name);
+  }
+  return Object.fromEntries(Object.entries(ratios).map(([name, ratio]) => [name, Number(ratio.toFixed(2))]));
+}
+
+async function mobileOverflow(engine) {
+  let instance;
+  try {
+    instance = await engine.launch({ timeout: 20000 });
+  } catch (error) {
+    if (error.message.includes("Executable doesn't exist")) return { status: 'not_installed' };
+    if (error.message.includes('error while loading shared libraries') ||
+        error.message.includes('dependencies to run browsers')) return { status: 'missing_libraries' };
+    if (error.name === 'TimeoutError') return { status: 'launch_timed_out' };
+    return { status: 'launch_failed' };
+  }
+  try {
+    const page = await instance.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(url);
+    await page.locator('#overview').waitFor();
+    const initial = await widthCheck(page, '390 initial');
+    await page.locator('#school').selectOption(es);
+    await displayed(page, await readJson(`cards/${es}.json`));
+    const selected = await widthCheck(page, '390 selected');
+    await page.locator('#conditions summary').click();
+    await page.locator('#period').selectOption('morning');
+    await page.locator('#weekdays').uncheck();
+    const filters = await widthCheck(page, '390 filters');
+    return { status: 'measured', browser_version: instance.version(), initial, selected, filters,
+      overflow_px: Math.max(initial.overflow_px, selected.overflow_px, filters.overflow_px) };
+  } finally {
+    await instance.close();
   }
 }
 
@@ -94,6 +163,13 @@ try {
     assert.match(response.headers.get('content-type'), /application\/json/);
   }
   measured.card_paths_checked = Object.keys(index.cards).length;
+  const missingCard = await fetch(new URL('api/v1/cards/unknown.json', url));
+  assert.equal(missingCard.status, 404);
+  const notFoundPage = await fetch(new URL('404.html', url));
+  assert.equal(notFoundPage.status, 200);
+  const returnLink = (await notFoundPage.text()).match(/href="([^"]+)">作品のトップへ戻る/)[1];
+  assert.equal(new URL(returnLink, new URL('missing/path/', url)).href, url);
+  measured.page_404 = { missing_card_status: missingCard.status, return_path: returnLink };
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE || undefined });
   measured.browser_version = browser.version();
 
@@ -136,11 +212,15 @@ try {
     assert.deepEqual(browserCard, staticCard);
     await displayed(page, staticCard);
     viewport.selected = await widthCheck(page, `${width} selected`);
+    viewport.selected_layout_top_px = await layout(page);
+    assert.equal(viewport.selected_layout_top_px['#school'], viewport.selected_layout_top_px['#print']);
+    assert.ok(viewport.selected_layout_top_px['#inspection-title'] < (width === 390 ? 844 : 1000));
     viewport.card_controls_px = await controls(page, ['#print', '#conditions summary', '#evidence summary', '.inspection label.check-option', '#memo']);
     await capture(page, `card-${width}`);
     viewport.print_default = await printCheck(page, `default-${width}`);
 
     if (width === 390) {
+      measured.contrast_ratios = await contrastCheck(page);
       await page.locator('#conditions summary').click();
       viewport.filter_controls_px = await controls(page, ['#year', '#period', '.weekday', '.modes label', '#reset']);
       await page.locator('#period').selectOption('morning');
@@ -148,6 +228,8 @@ try {
       const altered = { ...DEFAULT_CONDITIONS, weekdays_only: false, time_bands: DEFAULT_CONDITIONS.time_bands.slice(0, 1) };
       await displayed(page, calc.card(es, altered));
       viewport.filters = await widthCheck(page, '390 filters');
+      viewport.filters_layout_top_px = await layout(page);
+      assert.equal(viewport.filters_layout_top_px['#print'], viewport.selected_layout_top_px['#print']);
       await capture(page, 'conditions-390');
       await page.locator('#evidence summary').click();
       const firstRow = page.locator('#crash-list button').first();
@@ -156,7 +238,7 @@ try {
       assert.equal(await firstRow.getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('#card-map .map-selection').count(), 1);
       viewport.evidence = await widthCheck(page, '390 evidence');
-      const memo = '横断箇所で車の見通しを確認。'.repeat(20).slice(0, 160);
+      const memo = '横断箇所で車の見通しを確認。 次の横断箇所も確認する。\n'.repeat(6).slice(0, 160);
       await page.locator('#memo').fill(memo);
       await page.locator('#sightline').check();
       await page.locator('[data-kind="jh"]').click();
@@ -176,6 +258,14 @@ try {
       viewport.no_data = await widthCheck(page, '390 no data');
       assert.equal(await page.locator('#print-memo').textContent(), memo);
       viewport.print_no_data_with_160_char_memo = await printCheck(page, 'no-data-with-memo');
+      viewport.print_no_data_with_160_char_memo.memo_chars = memo.length;
+      viewport.print_no_data_with_160_char_memo.line_breaks = memo.split('\n').length - 1;
+      const shortLines = '横\n'.repeat(80);
+      await page.locator('#memo').fill(shortLines);
+      assert.equal(await page.locator('#print-memo').textContent(), shortLines.replaceAll('\n', '↵'));
+      viewport.print_dense_breaks_without_background = await printCheck(page, 'dense-breaks', false);
+      viewport.print_dense_breaks_without_background.memo_chars = shortLines.length;
+      viewport.print_dense_breaks_without_background.line_breaks = shortLines.split('\n').length - 1;
       await page.locator('#reset').click();
       await displayed(page, staticCard);
       await page.evaluate(() => { window.print = () => { document.body.dataset.printClicked = 'yes'; }; });
@@ -193,6 +283,9 @@ try {
   measured.json_requests = [...requested].sort();
   measured.default_card_matches_api_in_browser = true;
   measured.print_button_called_window_print = true;
+  measured.other_engines_390 = Object.fromEntries(await Promise.all(
+    Object.entries({ webkit, firefox }).map(async ([name, engine]) => [name, await mobileOverflow(engine)]),
+  ));
   await writeFile(new URL('check.json', screens), JSON.stringify(measured, null, 2) + '\n');
   console.log(`Chromium ${measured.browser_version}: ${measured.card_paths_checked} card URLs, 390 px overflow ${measured.overflow_390_px}, A4 portrait × 1`);
 } finally {

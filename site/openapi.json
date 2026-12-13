@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "./api/v1"
+      "url": "https://driedsandwich.github.io/school-area-crash-cards/api/v1"
     }
   ],
   "paths": {
