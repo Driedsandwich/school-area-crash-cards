@@ -112,6 +112,16 @@ try {
   }
 
   await page.emulateMedia({ media: 'print' });
+  // 提出の PDF に手元の住所（file://）のリンクを残さない: http(s) でないリンクは地の文字にする
+  check.local_links_unlinked = await page.evaluate(() => {
+    let n = 0;
+    for (const a of [...document.querySelectorAll('a[href]')]) {
+      if (/^https?:/i.test(a.href)) continue;
+      const span = document.createElement('span');
+      span.className = a.className; span.innerHTML = a.innerHTML; a.replaceWith(span); n++;
+    }
+    return n;
+  });
   check.details.print = await page.evaluate(inspectSlides, size);
   const pdf = await page.pdf({
     preferCSSPageSize: true,
@@ -119,6 +129,8 @@ try {
     path: fileURLToPath(new URL('deck.pdf', directory)),
   });
   const syntax = pdf.toString('latin1');
+  check.pdf_local_links = [...syntax.matchAll(/\/URI\s*\(file:/g)].length;
+  if (check.pdf_local_links) check.errors.push(`PDF has local file links: ${check.pdf_local_links}`);
   check.pdf_pages = [...syntax.matchAll(/\/Type\s*\/Page\b/g)].length;
   const mediaBoxes = [...syntax.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/g)];
   if (check.pdf_pages !== check.pages || mediaBoxes.length !== check.pages
