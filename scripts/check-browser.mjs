@@ -8,6 +8,7 @@ import { serve } from './serve.mjs';
 const root = new URL('../', import.meta.url);
 const screens = new URL('submission/screens/', root);
 const checks = new URL('.checks/', root);
+const saveScreenshots = !process.argv.includes('--no-screenshots');
 await Promise.all([mkdir(screens, { recursive: true }), mkdir(checks, { recursive: true })]);
 
 const { server, url } = await serve();
@@ -19,7 +20,7 @@ const badResponses = [];
 const errors = [];
 const browsers = [];
 const origin = new URL(url).origin;
-const measured = { base_path: new URL(url).pathname, viewports: {} };
+const measured = { base_path: new URL(url).pathname, screenshots_updated: saveScreenshots, viewports: {} };
 let browser;
 
 async function readJson(path) {
@@ -27,7 +28,7 @@ async function readJson(path) {
   assert.ok(response.ok, path);
   return response.json();
 }
-async function widthCheck(page, label) {
+async function measureWidth(page) {
   await page.evaluate(() => document.fonts.ready);
   const width = await page.evaluate(() => ({
     viewport_px: window.innerWidth,
@@ -35,13 +36,19 @@ async function widthCheck(page, label) {
     body_px: document.body.scrollWidth,
     local_font_faces_loaded: [...document.fonts].filter(font => font.status === 'loaded').length,
   }));
-  assert.ok(width.local_font_faces_loaded > 0, 'The local Japanese font loaded');
   width.overflow_px = Math.max(width.document_px, width.body_px, width.viewport_px) - width.viewport_px;
+  return width;
+}
+async function widthCheck(page, label) {
+  const width = await measureWidth(page);
+  assert.ok(width.local_font_faces_loaded > 0, 'The local Japanese font loaded');
   assert.equal(width.overflow_px, 0, label);
   return width;
 }
 async function capture(page, name) {
-  await page.screenshot({ path: fileURLToPath(new URL(`${name}.png`, screens)), fullPage: true });
+  if (saveScreenshots) {
+    await page.screenshot({ path: fileURLToPath(new URL(`${name}.png`, screens)), fullPage: true });
+  }
 }
 async function displayed(page, card) {
   assert.equal(await page.locator('#paper-title').innerText(), card.area.name);
@@ -63,14 +70,17 @@ async function controls(page, selectors) {
   }
   return heights;
 }
-async function printCheck(page, name, printBackground = true) {
+async function printCheck(page, name, { printBackground = true, blocked = false, memo } = {}) {
   await page.emulateMedia({ media: 'print' });
   try {
-    assert.equal(await page.locator('#paper').isVisible(), true);
+    assert.equal(await page.locator('#paper').isVisible(), !blocked);
     assert.equal(await page.locator('#print').isVisible(), false);
-    assert.equal(await page.locator('#print-memo').isVisible(), true);
-    assert.equal(await page.locator('#paper-version').isVisible(), true);
-    assert.equal(await page.locator('#print-memo').evaluate(node => getComputedStyle(node).whiteSpace), 'pre-wrap');
+    assert.equal(await page.locator('#evidence').isVisible(), false);
+    assert.equal(await page.locator('#year-error').isVisible(), blocked);
+    assert.equal(await page.locator('#paper-version').isVisible(), !blocked);
+    const printedMemo = page.locator('#print-memo');
+    assert.equal(await printedMemo.isVisible(), !blocked);
+    const memoResult = memo === undefined ? {} : await checkPrintedMemo(printedMemo, memo);
     const pdf = await page.pdf({ preferCSSPageSize: true, printBackground,
       path: fileURLToPath(new URL(`print-${name}.pdf`, checks)) });
     const syntax = pdf.toString('latin1');
@@ -78,10 +88,39 @@ async function printCheck(page, name, printBackground = true) {
     const [, w, h] = syntax.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/);
     assert.equal(pages, 1, name);
     assert.ok(Math.abs(Number(w) - 595.28) < 1 && Math.abs(Number(h) - 841.89) < 1, 'A4 portrait points');
-    return { pages, width_pt: Number(w), height_pt: Number(h) };
+    return { pages, width_pt: Number(w), height_pt: Number(h), ...memoResult };
   } finally {
     await page.emulateMedia({ media: 'screen' });
   }
+}
+
+async function checkPrintedMemo(printedMemo, memo) {
+  const lines = memo.split('\n');
+  const marksExpected = lines.length > 7 ? lines.length - 1 : 0;
+  const markKey = printedMemo.page().locator('#memo-break-key');
+  assert.equal(await markKey.isVisible(), marksExpected > 0);
+  const measuredMemo = await printedMemo.evaluate(node => ({
+    whiteSpace: getComputedStyle(node).whiteSpace,
+    recovered: [...node.childNodes].map(child => child.nodeType === Node.TEXT_NODE ? child.textContent : '\n').join(''),
+    marks: [...node.querySelectorAll('svg')].map(svg => {
+      const { width, height } = svg.getBoundingClientRect();
+      const strokes = [...svg.querySelectorAll('rect, path')].map(shape => {
+        const { width, height } = shape.getBBox();
+        const { stroke, strokeWidth } = getComputedStyle(shape);
+        return width > 0 && height > 0 && stroke !== 'none' && parseFloat(strokeWidth) > 0;
+      });
+      return width >= 12 && height >= 12 && strokes.length === 2 && strokes.every(Boolean);
+    }),
+  }));
+  assert.equal(measuredMemo.whiteSpace, 'pre-wrap');
+  assert.equal(measuredMemo.recovered, memo);
+  assert.equal(measuredMemo.marks.length, marksExpected);
+  assert.ok(measuredMemo.marks.every(Boolean), 'Each rendered mark has a visible frame and arrow');
+  if (marksExpected) {
+    assert.equal(await markKey.locator('svg rect').isVisible(), true);
+    assert.equal(await markKey.locator('svg path').isVisible(), true);
+  }
+  return { memo_chars: memo.length, line_breaks: lines.length - 1, svg_break_marks: measuredMemo.marks.length };
 }
 
 async function layout(page) {
@@ -133,28 +172,57 @@ async function mobileOverflow(engine) {
     if (error.name === 'TimeoutError') return { status: 'launch_timed_out' };
     return { status: 'launch_failed' };
   }
+  const result = { status: 'measured', browser_version: instance.version() };
+  let pageDeadline;
+  let step = 'open_page';
   try {
-    const page = await instance.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await Promise.race([
+      instance.newPage({ viewport: { width: 390, height: 844 } }),
+      new Promise((_, reject) => {
+        pageDeadline = setTimeout(() => reject(new DOMException('Page creation timed out', 'TimeoutError')), 10000);
+      }),
+    ]);
+    clearTimeout(pageDeadline);
+    page.setDefaultTimeout(10000);
     await page.goto(url);
     await page.locator('#overview').waitFor();
-    const initial = await widthCheck(page, '390 initial');
-    await page.locator('#school').selectOption(es);
-    await displayed(page, await readJson(`cards/${es}.json`));
-    const selected = await widthCheck(page, '390 selected');
-    await page.locator('#conditions summary').click();
-    await page.locator('#period').selectOption('morning');
-    await page.locator('#weekdays').uncheck();
-    const filters = await widthCheck(page, '390 filters');
-    return { status: 'measured', browser_version: instance.version(), initial, selected, filters,
-      overflow_px: Math.max(initial.overflow_px, selected.overflow_px, filters.overflow_px) };
+    const states = {
+      initial: async () => {},
+      selected: async () => {
+        await page.locator('#school').selectOption(es);
+        await displayed(page, await readJson(`cards/${es}.json`));
+      },
+      filters: async () => {
+        await page.locator('#conditions summary').click();
+        await page.locator('#period').selectOption('morning');
+        await page.locator('#weekdays').uncheck();
+      },
+      evidence: () => page.locator('#evidence summary').click(),
+      partial_year: () => page.locator('#year').fill('2024'),
+      no_data: () => page.locator('#year').fill('2026'),
+      invalid_year: () => page.locator('#year').fill(''),
+    };
+    for (const [name, enterState] of Object.entries(states)) {
+      step = name;
+      await enterState();
+      result[name] = await measureWidth(page);
+      assert.ok(result[name].local_font_faces_loaded > 0, 'The local Japanese font loaded');
+    }
+    result.overflow_px = Math.max(...Object.keys(states).map(name => result[name].overflow_px));
+  } catch (error) {
+    result.status = 'measurement_failed';
+    result.step = step;
+    result.reason = error.name === 'TimeoutError' ? 'timed_out' : error.code === 'ERR_ASSERTION' ? 'assertion_failed' : 'browser_error';
   } finally {
+    clearTimeout(pageDeadline);
     await instance.close();
   }
+  return result;
 }
 
 try {
-  const [areas, crashes, index, staticCard] = await Promise.all([
-    readJson('areas.json'), readJson('crashes.json'), readJson('index.json'), readJson(`cards/${es}.json`),
+  const [areas, crashes, index, staticCard, ranking] = await Promise.all([
+    readJson('areas.json'), readJson('crashes.json'), readJson('index.json'), readJson(`cards/${es}.json`), readJson('ranking.json'),
   ]);
   const calc = createCalculator(areas, crashes);
   for (const path of Object.values(index.cards)) {
@@ -167,8 +235,10 @@ try {
   assert.equal(missingCard.status, 404);
   const notFoundPage = await fetch(new URL('404.html', url));
   assert.equal(notFoundPage.status, 200);
-  const returnLink = (await notFoundPage.text()).match(/href="([^"]+)">作品のトップへ戻る/)[1];
-  assert.equal(new URL(returnLink, new URL('missing/path/', url)).href, url);
+  const missingBody = await missingCard.text();
+  assert.equal(missingBody, await notFoundPage.text());
+  const returnLink = missingBody.match(/href="([^"]+)">作品のトップへ戻る/)[1];
+  assert.equal(new URL(returnLink, missingCard.url).href, url);
   measured.page_404 = { missing_card_status: missingCard.status, return_path: returnLink };
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE || undefined });
   measured.browser_version = browser.version();
@@ -247,27 +317,63 @@ try {
       await page.locator('[data-kind="es"]').click();
       assert.equal(await page.locator('#memo').inputValue(), memo);
       assert.equal(await page.locator('#sightline').isChecked(), true);
+      await page.locator('#evidence summary').click();
+      for (const invalid of ['', '1899', '2025.5', '10000']) {
+        await page.locator('#year').fill(invalid);
+        assert.equal(await page.locator('#year').getAttribute('aria-invalid'), 'true');
+        assert.equal(await page.locator('#print').isDisabled(), true);
+        assert.equal(await page.locator('#paper').isVisible(), false);
+        assert.equal(await page.locator('#evidence').isVisible(), false);
+        assert.match(await page.locator('#year-error').innerText(), /カルテを表示できません/);
+      }
+      viewport.invalid_year = await widthCheck(page, '390 invalid year');
+      await page.locator('#conditions summary').click();
+      assert.equal(await page.locator('#year-error').isVisible(), true);
+      viewport.print_invalid_year = await printCheck(page, 'invalid-year', { blocked: true });
+      await page.locator('[data-kind="jh"]').click();
+      assert.equal(await page.locator('#paper').isVisible(), false);
+      assert.equal(await page.locator('#year').inputValue(), '10000');
+      await page.locator('[data-kind="es"]').click();
+      await page.locator('#conditions summary').click();
       await page.locator('#year').fill('2024');
-      await page.locator('#year').press('Tab');
+      assert.equal(await page.locator('#year-error').isVisible(), false);
+      assert.equal(await page.locator('#print').isEnabled(), true);
+      assert.equal(await page.locator('#memo').inputValue(), memo);
       assert.match(await page.locator('#coverage-status').innerText(), /含まれる行だけ/);
       viewport.partial_year = await widthCheck(page, '390 partial year');
       await page.locator('#year').fill('2026');
-      await page.locator('#year').press('Tab');
       const missing = { ...altered, years: { from: 2026, to: 2026 } };
       await displayed(page, calc.card(es, missing));
+      assert.match(await page.locator('#card-map').getAttribute('aria-label'), /データなし、学区境界のみ$/);
       viewport.no_data = await widthCheck(page, '390 no data');
-      assert.equal(await page.locator('#print-memo').textContent(), memo);
-      viewport.print_no_data_with_160_char_memo = await printCheck(page, 'no-data-with-memo');
-      viewport.print_no_data_with_160_char_memo.memo_chars = memo.length;
-      viewport.print_no_data_with_160_char_memo.line_breaks = memo.split('\n').length - 1;
-      const shortLines = '横\n'.repeat(80);
-      await page.locator('#memo').fill(shortLines);
-      assert.equal(await page.locator('#print-memo').textContent(), shortLines.replaceAll('\n', '↵'));
-      viewport.print_dense_breaks_without_background = await printCheck(page, 'dense-breaks', false);
-      viewport.print_dense_breaks_without_background.memo_chars = shortLines.length;
-      viewport.print_dense_breaks_without_background.line_breaks = shortLines.split('\n').length - 1;
+      viewport.print_no_data_with_160_char_memo = await printCheck(page, 'no-data-with-memo', { memo });
+
+      const mixedEnding = '\n短い行\n\n↵\n短い行\n最後';
+      const sevenLines = '横断箇所で車の見通しを確認。'.repeat(12).slice(0, 160 - mixedEnding.length - 2) + '\n↵' + mixedEnding;
+      const eightLines = sevenLines.replace('\n↵\n', '\n↵\n\n').slice(1);
+      const memoCases = {
+        seven_lines: sevenLines,
+        eight_lines: eightLines,
+        dense_breaks: '横\n'.repeat(80),
+        only_breaks: '\n'.repeat(160),
+      };
+      viewport.print_memo_without_background = {};
+      for (const [name, text] of Object.entries(memoCases)) {
+        assert.equal(text.length, 160, name);
+        await page.locator('#memo').fill(text);
+        viewport.print_memo_without_background[name] = await printCheck(page, name, { printBackground: false, memo: text });
+      }
+      assert.equal(viewport.print_memo_without_background.seven_lines.line_breaks, 6);
+      assert.equal(viewport.print_memo_without_background.eight_lines.line_breaks, 7);
       await page.locator('#reset').click();
       await displayed(page, staticCard);
+      for (const count of [0, 1]) {
+        const area = ranking.groups.es.find(area => area.count === count);
+        await page.locator('#school').selectOption(area.area_id);
+        await displayed(page, calc.card(area.area_id));
+        assert.match(await page.locator('#card-map').getAttribute('aria-label'), new RegExp(`事故地点 ${count}点$`));
+        assert.match(await page.locator('.map-note').innerText(), /重なることがあります/);
+      }
       await page.evaluate(() => { window.print = () => { document.body.dataset.printClicked = 'yes'; }; });
       await page.locator('#print').click();
       assert.equal(await page.locator('body').getAttribute('data-print-clicked'), 'yes');
@@ -287,7 +393,11 @@ try {
     Object.entries({ webkit, firefox }).map(async ([name, engine]) => [name, await mobileOverflow(engine)]),
   ));
   await writeFile(new URL('check.json', screens), JSON.stringify(measured, null, 2) + '\n');
-  console.log(`Chromium ${measured.browser_version}: ${measured.card_paths_checked} card URLs, 390 px overflow ${measured.overflow_390_px}, A4 portrait × 1`);
+  console.log(`Chromium ${measured.browser_version}: ${measured.card_paths_checked} card URLs, 390 px overflow ${measured.overflow_390_px}, A4 portrait × ${measured.viewports[390].print_default.pages}`);
+  for (const [name, result] of Object.entries(measured.other_engines_390)) {
+    console.log(name, result);
+    if (result.status === 'measured') assert.equal(result.overflow_px, 0, `${name} 390 px overflow`);
+  }
 } finally {
   await Promise.all(browsers.map(context => context.close()));
   await browser?.close();

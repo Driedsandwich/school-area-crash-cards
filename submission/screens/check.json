@@ -1,5 +1,6 @@
 {
   "base_path": "/school-area-crash-cards/",
+  "screenshots_updated": true,
   "viewports": {
     "390": {
       "initial": {
@@ -26,9 +27,9 @@
         "#print": 127,
         "#paper": 228,
         "#card-map": 378,
-        ".numbers": 613,
-        "#inspection-title": 750,
-        "#memo": 841
+        ".numbers": 634,
+        "#inspection-title": 771,
+        "#memo": 862
       },
       "card_controls_px": {
         "#print": 44,
@@ -61,9 +62,9 @@
         "#print": 127,
         "#paper": 537,
         "#card-map": 666,
-        ".numbers": 901,
-        "#inspection-title": 1038,
-        "#memo": 1129
+        ".numbers": 922,
+        "#inspection-title": 1059,
+        "#memo": 1150
       },
       "evidence": {
         "viewport_px": 390,
@@ -71,6 +72,18 @@
         "body_px": 390,
         "local_font_faces_loaded": 31,
         "overflow_px": 0
+      },
+      "invalid_year": {
+        "viewport_px": 390,
+        "document_px": 390,
+        "body_px": 390,
+        "local_font_faces_loaded": 32,
+        "overflow_px": 0
+      },
+      "print_invalid_year": {
+        "pages": 1,
+        "width_pt": 594.95996,
+        "height_pt": 841.91998
       },
       "partial_year": {
         "viewport_px": 390,
@@ -91,14 +104,42 @@
         "width_pt": 594.95996,
         "height_pt": 841.91998,
         "memo_chars": 160,
-        "line_breaks": 5
+        "line_breaks": 5,
+        "svg_break_marks": 0
       },
-      "print_dense_breaks_without_background": {
-        "pages": 1,
-        "width_pt": 594.95996,
-        "height_pt": 841.91998,
-        "memo_chars": 160,
-        "line_breaks": 80
+      "print_memo_without_background": {
+        "seven_lines": {
+          "pages": 1,
+          "width_pt": 594.95996,
+          "height_pt": 841.91998,
+          "memo_chars": 160,
+          "line_breaks": 6,
+          "svg_break_marks": 0
+        },
+        "eight_lines": {
+          "pages": 1,
+          "width_pt": 594.95996,
+          "height_pt": 841.91998,
+          "memo_chars": 160,
+          "line_breaks": 7,
+          "svg_break_marks": 7
+        },
+        "dense_breaks": {
+          "pages": 1,
+          "width_pt": 594.95996,
+          "height_pt": 841.91998,
+          "memo_chars": 160,
+          "line_breaks": 80,
+          "svg_break_marks": 80
+        },
+        "only_breaks": {
+          "pages": 1,
+          "width_pt": 594.95996,
+          "height_pt": 841.91998,
+          "memo_chars": 160,
+          "line_breaks": 160,
+          "svg_break_marks": 160
+        }
       }
     },
     "1440": {

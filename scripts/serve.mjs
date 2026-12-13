@@ -10,7 +10,8 @@ const mime = {
   '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
 
-export function serve({ port = 0, base = '/school-area-crash-cards/' } = {}) {
+export async function serve({ port = 0, base = '/school-area-crash-cards/' } = {}) {
+  const notFound = await readFile(resolve(root, '404.html'));
   const server = createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end();
@@ -32,8 +33,14 @@ export function serve({ port = 0, base = '/school-area-crash-cards/' } = {}) {
       res.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
       res.end(req.method === 'HEAD' ? undefined : bytes);
     } catch (error) {
-      const status = error instanceof URIError ? 400 : 404;
-      res.writeHead(status).end(status === 400 ? 'Bad request' : 'Not found');
+      if (error instanceof URIError) {
+        res.writeHead(400).end('Bad request');
+      } else if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes(error.code)) {
+        res.writeHead(404, { 'Content-Type': mime['.html'], 'X-Content-Type-Options': 'nosniff' });
+        res.end(req.method === 'HEAD' ? undefined : notFound);
+      } else {
+        res.writeHead(500).end('Internal server error');
+      }
     }
   });
   return new Promise((ready, fail) => {

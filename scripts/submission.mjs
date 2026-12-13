@@ -89,7 +89,7 @@ function cardFigure(card) {
   ${node(195, 554, '周辺の学区', 'small')}
   <circle cx="306" cy="548" r="6" fill="#064b5f"/>
   ${node(319, 554, '事故地点', 'small')}
-  ${node(34, 576, '道路・学校の位置は非表示。近い点は重なります。件数は下の集計で確認できます。', 'small')}
+  ${node(34, 576, '道路・学校は非表示。近い点は重なることがあります。件数は下の集計で確認できます。', 'small')}
   <rect x="34" y="588" width="812" height="107" rx="7" fill="#e4f0f3"/>
   ${node(53, 611, '学区内の確定件数', 'small bold')}
   ${node(53, 647, `${count} 件`, 'count')}
@@ -235,7 +235,7 @@ const facts = {
     site_bytes: totalBytes(siteFiles), processed_bytes: totalBytes(processed),
     site_and_processed_bytes: totalBytes(siteFiles) + totalBytes(processed),
     api_files: apiFiles.filter(file => file.path.endsWith('.json')).length,
-    card_files: browser.card_paths_checked, overflow_390_px: browser.overflow_390_px,
+    card_files: browser.card_paths_checked, browser_version: browser.browser_version, overflow_390_px: browser.overflow_390_px,
     default_print_pages_a4: browser.viewports[390].print_default.pages,
   },
   assumptions: {

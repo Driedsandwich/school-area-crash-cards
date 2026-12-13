@@ -3,6 +3,7 @@ import { beforeAll, expect, test } from 'vitest';
 import { assignCrashes, matchesConditions, inspectionCard, sha256 } from '../packages/crash-core/src/index.ts';
 import { makeReport } from '../packages/crash-core/test/integration/report-lib.ts';
 import { createCalculator, DEFAULT_CONDITIONS } from '../site/assets/calculator.js';
+import { serve } from '../scripts/serve.mjs';
 import { makePayloads, readInputs, manifest } from '../scripts/snapshot.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -128,6 +129,22 @@ test('API discovers all files under a repository URL and OpenAPI describes GET o
       expect(source.sha256_prefix).toMatch(/^[a-f0-9]{12}$/);
       expect(Number.isFinite(Date.parse(source.retrieved_at))).toBe(true);
     }
+  }
+});
+
+test('the repository-prefixed server returns the custom 404 for both GET and HEAD', async () => {
+  const { server, url } = await serve();
+  try {
+    const path = new URL('api/v1/cards/missing.json', url);
+    const [get, head] = await Promise.all([fetch(path), fetch(path, { method: 'HEAD' })]);
+    for (const response of [get, head]) {
+      expect(response.status).toBe(404);
+      expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    }
+    expect(await get.text()).toBe(await readFile(new URL('site/404.html', root), 'utf8'));
+    expect(await head.text()).toBe('');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
   }
 });
 

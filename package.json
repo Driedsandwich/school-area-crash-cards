@@ -17,6 +17,7 @@
     "test": "vitest run --reporter=default --reporter=json --outputFile.json=.checks/tests.json",
     "typecheck": "tsc --noEmit",
     "serve": "node scripts/serve.mjs",
+    "check:pages": "node scripts/check-pages.mjs",
     "check:browser": "node scripts/check-browser.mjs",
     "submission": "tsx scripts/submission.mjs"
   },

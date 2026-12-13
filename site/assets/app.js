@@ -4,7 +4,7 @@ import { drawMap, makeMap, xml } from './map.js';
 const $ = id => document.getElementById(id);
 const kindButtons = [...document.querySelectorAll('[data-kind]')];
 const modeInputs = [...document.querySelectorAll('.modes input')];
-const dayInputs = ['year', 'period', 'weekdays'].map($);
+const dayInputs = ['period', 'weekdays'].map($);
 const appStatus = $('app-status');
 const savedNotes = new Map();
 const schoolByKind = { es: '', jh: '' };
@@ -27,11 +27,9 @@ function resetConditions() {
   $('period').value = 'both';
   $('weekdays').checked = DEFAULT_CONDITIONS.weekdays_only;
   for (const field of modeInputs) field.checked = DEFAULT_CONDITIONS.modes.includes(field.value);
-  $('year-error').hidden = true;
 }
 function readConditions() {
   const year = $('year');
-  $('year-error').hidden = year.validity.valid;
   if (!year.validity.valid) return null;
   const period = $('period').value;
   const time_bands = period === 'all' ? [{ id: 'all_day', start: '00:00', end: '24:00' }]
@@ -60,9 +58,8 @@ function showSelection() {
   $('print').hidden = !id;
   $('conditions').hidden = !id;
   $('overview').hidden = Boolean(id);
-  $('paper').hidden = !id;
-  $('evidence').hidden = !id;
   if (!id) {
+    renderCard();
     const label = `高松市の${AREA_NAMES[kind]}`;
     const areas = areasPayload.areas.filter(area => area.kind === kind);
     $('overview-title').textContent = label;
@@ -80,20 +77,33 @@ function showSelection() {
   $('crossing').checked = note.crossing;
   $('memo').value = note.memo;
   renderMemo(note.memo);
-  // Keep the applied conditions valid if the user changes schools mid-edit.
-  if (!$('year').validity.valid) $('year').value = DEFAULT_CONDITIONS.years.from;
   renderCard();
 }
 function renderMap() {
-  const { area, points } = activeCard;
+  const { area, points, summary } = activeCard;
   const areas = areasPayload.areas.filter(item => item.kind === area.kind);
-  drawMap($('card-map'), makeMap({ areas, area, points, selectedId }), `${area.name}の学区境界と事故地点 ${points.length}点`);
+  const label = summary.status === 'no_data' ? `${area.name}：データなし、学区境界のみ`
+    : `${area.name}の学区境界と事故地点 ${points.length}点`;
+  drawMap($('card-map'), makeMap({ areas, area, points, selectedId }), label);
 }
 function renderCard() {
-  const conditions = readConditions();
+  const id = $('school').value;
+  const conditions = id ? readConditions() : null;
+  const invalidYear = Boolean(id && !conditions);
+  $('year').setAttribute('aria-invalid', String(invalidYear));
+  $('year-error').hidden = !invalidYear;
   $('print').disabled = conditions === null;
-  if (!conditions || !$('school').value) return;
-  activeCard = calculator.card($('school').value, conditions);
+  $('paper').hidden = conditions === null;
+  $('evidence').hidden = conditions === null;
+  if (!conditions) {
+    activeCard = undefined;
+    if (invalidYear) {
+      appStatus.textContent = '';
+      document.title = '発生年を確認してください｜学区別 歩行者・自転車事故カルテ';
+    }
+    return;
+  }
+  activeCard = calculator.card(id, conditions);
   if (!activeCard.points.some(point => point.crash_id === selectedId)) selectedId = undefined;
   const { area, summary, data_version, method, points } = activeCard;
   const { count, status, coverage, gaps } = summary;
@@ -149,11 +159,15 @@ function selectCrash(id) {
   }
   renderMap();
 }
+const memoBreakMark = () => $('memo-break-mark').content.cloneNode(true);
+
 function renderMemo(memo) {
-  // For many short lines, show the original breaks within the A4 writing area.
-  const useBreakMarks = memo.split('\n').length > 7;
+  const lines = memo.split('\n');
+  const useBreakMarks = lines.length > 7;
   $('memo-break-key').hidden = !useBreakMarks;
-  $('print-memo').textContent = useBreakMarks ? memo.replaceAll('\n', '↵') : memo;
+  $('print-memo').replaceChildren(...(useBreakMarks
+    ? lines.flatMap((line, i) => i === 0 ? [line] : [memoBreakMark(), line])
+    : [memo]));
 }
 function saveNotes() {
   const memo = $('memo').value;
@@ -176,6 +190,7 @@ async function start() {
   }
   $('school').disabled = false;
   $('school').addEventListener('change', showSelection);
+  $('year').addEventListener('input', renderCard);
   for (const field of [...dayInputs, ...modeInputs]) field.addEventListener('change', renderCard);
   $('reset').addEventListener('click', () => { resetConditions(); renderCard(); });
   for (const id of ['sightline', 'crossing', 'memo']) $(id).addEventListener('input', saveNotes);
@@ -184,6 +199,7 @@ async function start() {
     const button = event.target.closest('[data-id]');
     if (button) selectCrash(button.dataset.id);
   });
+  $('memo-break-key').prepend(memoBreakMark());
   chooseKind(kind);
   appStatus.classList.add('sr-only');
   appStatus.textContent = '学校名を選べます。';

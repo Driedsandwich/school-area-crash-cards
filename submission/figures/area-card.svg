@@ -80,7 +80,7 @@
   <text x="195" y="554" class="small" text-anchor="start">周辺の学区</text>
   <circle cx="306" cy="548" r="6" fill="#064b5f"/>
   <text x="319" y="554" class="small" text-anchor="start">事故地点</text>
-  <text x="34" y="576" class="small" text-anchor="start">道路・学校の位置は非表示。近い点は重なります。件数は下の集計で確認できます。</text>
+  <text x="34" y="576" class="small" text-anchor="start">道路・学校は非表示。近い点は重なることがあります。件数は下の集計で確認できます。</text>
   <rect x="34" y="588" width="812" height="107" rx="7" fill="#e4f0f3"/>
   <text x="53" y="611" class="small bold" text-anchor="start">学区内の確定件数</text>
   <text x="53" y="647" class="count" text-anchor="start">15 件</text>

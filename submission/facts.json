@@ -178,8 +178,8 @@
   },
   "tests": {
     "command": "npm test",
-    "total": 79,
-    "passed": 79,
+    "total": 80,
+    "passed": 80,
     "failed": 0,
     "files": 4,
     "tsc_errors": 0
@@ -202,11 +202,12 @@
     }
   ],
   "delivery": {
-    "site_bytes": 9843078,
+    "site_bytes": 9844516,
     "processed_bytes": 1971474,
-    "site_and_processed_bytes": 11814552,
+    "site_and_processed_bytes": 11815990,
     "api_files": 76,
     "card_files": 72,
+    "browser_version": "143.0.7499.4",
     "overflow_390_px": 0,
     "default_print_pages_a4": 1
   },
@@ -269,8 +270,8 @@
       },
       {
         "path": "test/project.test.mjs",
-        "total": 7,
-        "passed": 7
+        "total": 8,
+        "passed": 8
       },
       {
         "path": "packages/crash-core/test/core.test.ts",

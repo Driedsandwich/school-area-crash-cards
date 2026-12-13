@@ -6,7 +6,7 @@
 
 [作品の公開予定URL](https://driedsandwich.github.io/school-area-crash-cards/)
 
-1. **学区を選ぶ**で小・中学校区を切り替え、学校名を選びます。
+1. **小学校区** または **中学校区** に切り替え、**学校名を選択**の欄で学校名を選びます。
 2. 地図の破線と点で学区と事故地点を見ます。「事故の日時と根拠ID」から個別の点を確認できます。
 3. **集計条件を変更**で発生年、平日だけか、時間帯、形態を選べます。点検の確認欄とメモは、ページを開いている間、学区別に保持します。
 4. **印刷する**でカルテを印刷します。印刷ダイアログでは A4 縦・倍率 100%・ブラウザーのヘッダーとフッターなしを選びます。
@@ -76,7 +76,11 @@ npx tsc --noEmit
 
 提出用の [画面写真](submission/screens/)、[説明資料用SVG](submission/figures/)、[件数・検査の実測値](submission/facts.json) を同梱しています。
 
-画面写真と印刷検査は `npx playwright install chromium` の後、`npm run check:browser` で再生成できます。`npx playwright install webkit firefox` で追加した描画エンジンでも、390px幅の横はみ出しを測ります。既存の Chromium を使う場合は `CHROMIUM_EXECUTABLE` に実行ファイルの絶対パスを指定できます。`npm run submission` は検査結果と集計から図と実測値を生成します。入力した改行は印刷でも保持し、短い行が多いときは `↵` で改行位置を示します。
+画面写真と印刷検査には `npx playwright install chromium` を使います。`npx playwright install webkit firefox` で追加した描画エンジンでも、390px幅の横はみ出しを測ります。既存の Chromium を使う場合は `CHROMIUM_EXECUTABLE` に実行ファイルの絶対パスを指定できます。入力した改行は印刷でも保持し、行が多いときは枠で囲んだ矢印で改行位置を示します。
+
+画面写真を撮り直して `submission/facts.json` のブラウザー版と横はみ出しを更新するには、`npm test && npm run check:browser && npm run submission` を実行します。
+
+画面写真の撮り直しを省いて計測するには `npm run check:browser -- --no-screenshots` を使います。`npm run check:pages` は `site/` を `/school-area-crash-cards/` に配信し、トップ、資料、API、独自の404ページと戻り先をローカルHTTPで検査します。
 
 ## 計算の条件と範囲
 

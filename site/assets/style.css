@@ -179,6 +179,7 @@ textarea::placeholder { color: var(--muted); }
   .condition-lines { margin-top: 1mm; }
   .map-frame { margin-block: 1.3mm 1mm; }
   .map-frame svg { height: 76mm; max-height: none; }
+  .paper:has(#print-memo:not(:empty)) .map-frame svg { height: 68mm; }
   .numbers { margin-top: 2mm; padding: 1.5mm 3mm; }
   .total strong { font-size: 25pt; }
   .total p, .breakdown h3, .modes-count, .count-note { font-size: 9.5pt; }
@@ -190,15 +191,19 @@ textarea::placeholder { color: var(--muted); }
   .inspection input:checked + .print-box::after { content: ''; width: 2.3mm; height: 1.5mm; border-left: 1.5pt solid #106779; border-bottom: 1.5pt solid #106779; transform: translateY(-.35mm) rotate(-45deg); }
   .print-only { display: block; }
   .memo-label, #memo-break-key { font-size: 9.5pt; }
+  .memo-break-mark { display: inline-block; width: 1em; height: 1em; vertical-align: -.13em; color: var(--ink); }
   #print-memo {
-    position: relative; min-height: 18mm; white-space: pre-wrap; overflow-wrap: anywhere;
-    font-size: 9.5pt; line-height: 6mm;
-    background: repeating-linear-gradient(to bottom, white 0 5.8mm, #627f8a 5.8mm 6mm);
+    --memo-row: 6mm;
+    --memo-rule-start: calc(var(--memo-row) - .2mm);
+    position: relative; min-height: calc(3 * var(--memo-row)); white-space: pre-wrap; overflow-wrap: anywhere;
+    font-size: 9.5pt; line-height: var(--memo-row);
+    background: repeating-linear-gradient(to bottom, white 0 var(--memo-rule-start), #627f8a var(--memo-rule-start) var(--memo-row));
   }
+  #print-memo:not(:empty) { --memo-row: 4.5mm; }
   #print-memo::before {
-    content: ''; position: absolute; inset: 0 0 auto; height: 18mm;
+    content: ''; position: absolute; inset: 0 0 auto; height: calc(3 * var(--memo-row));
     border-bottom: .2mm solid var(--field-line);
-    background: linear-gradient(transparent 5.8mm, var(--field-line) 5.8mm 6mm, transparent 6mm 11.8mm, var(--field-line) 11.8mm 12mm, transparent 12mm);
+    background: repeating-linear-gradient(transparent 0 var(--memo-rule-start), var(--field-line) var(--memo-rule-start) var(--memo-row));
     print-color-adjust: exact;
   }
   .gaps { margin-top: 2mm; padding: 1.5mm 0; }

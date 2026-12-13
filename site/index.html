@@ -46,7 +46,7 @@
       <details id="conditions" hidden>
         <summary>集計条件を変更</summary>
         <div class="filter-fields">
-          <label class="filter-select" for="year">発生年<input id="year" type="number" inputmode="numeric" min="1900" max="9999" step="1" required></label>
+          <label class="filter-select" for="year">発生年<input id="year" type="number" inputmode="numeric" min="1900" max="9999" step="1" aria-describedby="year-error" required></label>
           <label class="filter-select" for="period">時間帯<select id="period" name="period">
             <option value="both">朝と夕</option><option value="morning">朝のみ</option><option value="afternoon">夕のみ</option><option value="all">終日</option>
           </select></label>
@@ -56,7 +56,6 @@
             <label class="check-option"><input type="checkbox" value="bicycle">自転車</label>
             <label class="check-option"><input type="checkbox" value="ebike">駆動補助機付自転車</label>
           </fieldset>
-          <p id="year-error" class="error" role="alert" hidden>発生年は1900〜9999年の整数を入力してください。</p>
           <button id="reset" class="text-button" type="button">既定の条件に戻す</button>
         </div>
       </details>
@@ -75,6 +74,7 @@
       <p class="overview-source">地図の出典　国土交通省「国土数値情報」から高松市の学区境界を抜き出して表示。</p>
     </section>
 
+    <p id="year-error" class="status error" role="alert" hidden>発生年は1900〜9999年の整数を入力してください。カルテを表示できません。</p>
     <article id="paper" class="paper" aria-labelledby="paper-title" hidden>
       <header class="paper-head">
         <p class="paper-place" id="paper-place"></p><h2 id="paper-title"></h2>
@@ -85,7 +85,7 @@
         <div class="section-head paper-section-head"><h3 id="map-title">事故の発生地点</h3><span id="map-caption"></span></div>
         <figure class="map-frame"><svg id="card-map" role="img"></svg></figure>
         <div class="legend"><span><i class="outline-key"></i>選んだ学区</span><span><i class="context-key"></i>周辺の学区</span><span><i class="point-key"></i>事故地点</span></div>
-        <p class="map-note">道路・学校は非表示。点が重なるため件数は下へ。</p>
+        <p class="map-note">道路・学校は非表示。近い点は重なることがあります。件数は下の集計で確認できます。</p>
       </section>
       <section class="numbers" aria-label="事故件数">
         <div class="total"><p>学区内の事故</p><strong id="total"></strong><span id="total-unit">件</span><p id="bands-count" class="bands-count"></p></div>
@@ -104,8 +104,12 @@
         <label for="memo" class="memo-label">メモ <span class="screen-only">（160字まで）</span></label>
         <textarea id="memo" maxlength="160" rows="2" placeholder="点検に持ち寄る場所や気づき"></textarea>
         <div class="print-only memo-sheet">
-          <p id="memo-break-key" hidden>↵ は入力した改行</p>
+          <p id="memo-break-key" hidden> は入力した改行</p>
           <p id="print-memo"></p>
+          <template id="memo-break-mark"><svg class="memo-break-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x=".75" y=".75" width="14.5" height="14.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M11.5 4v5h-7m2.5-2.5L4.5 9 7 11.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg></template>
         </div>
       </section>
       <section class="gaps" aria-labelledby="gaps-title">
