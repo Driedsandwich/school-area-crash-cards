@@ -19,7 +19,8 @@
     "serve": "node scripts/serve.mjs",
     "check:pages": "node scripts/check-pages.mjs",
     "check:browser": "node scripts/check-browser.mjs",
-    "submission": "tsx scripts/submission.mjs"
+    "submission": "tsx scripts/submission.mjs",
+    "deck": "node deck/build-pdf.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

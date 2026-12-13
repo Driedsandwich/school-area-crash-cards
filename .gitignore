@@ -11,3 +11,6 @@ test-results/
 # Prepared locally for offline builds and tests
 /packages/crash-core/data/takamatsu-honhyo-2025.cp932.csv
 /packages/crash-core/test/fixtures/crashes.cp932.csv
+
+# Generated submission deck
+/deck/out/
