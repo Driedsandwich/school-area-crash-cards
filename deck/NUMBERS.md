@@ -66,7 +66,6 @@ p は資料内の頁順。応募欄の数値は欄名で示す。同じ数値で
 | p6 | 0件 | `counts.default_filter.takamatsu_assignment_by_kind.es.no_coordinate` | `0` |
 | p6 | 0件 | `counts.default_filter.takamatsu_assignment_by_kind.jh.no_coordinate` | `0` |
 | p6 | 1m | `assumptions.method.boundary_meters` | `1` |
-| p6 | JGD2011 | `assumptions.limitations.3` | `"警察庁の世界測地系と学区のJGD2011を経緯度で重ねています。測地基準・観測時点の差や位置誤差は未補正です。"` |
 | p6 | 293件 | `counts.default_filter.kagawa_count` | `293` |
 | p6 | 117件 | `counts.default_filter.kagawa_assignment_by_kind.es.unassigned` | `117` |
 | p6 | 117件 | `counts.default_filter.kagawa_assignment_by_kind.jh.unassigned` | `117` |
@@ -88,8 +87,6 @@ p は資料内の頁順。応募欄の数値は欄名で示す。同じ数値で
 | p8 | 9 | `evidence.tests_by_file.3.passed` | `9` |
 | p8 | 8 | `evidence.tests_by_file.1.passed` | `8` |
 | p8 | 5 | `evidence.tests_by_file.0.passed` | `5` |
-| p8 | 0 | `tests.failed` | `0` |
-| p8 | 0 | `tests.tsc_errors` | `0` |
 | p8 | takamatsu-aad9afb4e6f9-1ce5d823b5e7-142290698ccb | `data_version.id` | `"takamatsu-aad9afb4e6f9-1ce5d823b5e7-142290698ccb"` |
 | p10 | 2025年本票 | `scope.file_years.0` | `2025` |
 | p10 | 2023年度 | `scope.boundary_sources.0.version` | `"2023"` |
@@ -111,8 +108,6 @@ p は資料内の頁順。応募欄の数値は欄名で示す。同じ数値で
 | 完成度 | 76 | `delivery.api_files` | `76` |
 | 完成度 | 4 | `tests.files` | `4` |
 | 完成度 | 80 | `tests.passed` | `80` |
-| 完成度 | 0 | `tests.failed` | `0` |
-| 完成度 | 0 | `tests.tsc_errors` | `0` |
 | 完成度 | 390 | `delivery.overflow_390_px` | `0` |
 | 完成度 | 0 | `delivery.overflow_390_px` | `0` |
 | 完成度 | A4 | `headline_candidates.1.counted` | `"高松市で地図とA4の点検カルテを用意した2023年度の学区。小学校区50と中学校区22の合計。"` |
@@ -131,10 +126,10 @@ p は資料内の頁順。応募欄の数値は欄名で示す。同じ数値で
 | --- | --- | --- |
 | 全79試験通過 | 全80試験通過に更新 | `tests.passed` |
 | プロジェクト7試験 | 8試験に更新 | `evidence.tests_by_file.1.passed` |
-| A4の向きは未確認 | READMEの操作条件に従いA4縦。1頁は既定条件の検査結果として記載 | README「ブラウザーで使う」・`delivery.default_print_pages_a4` |
-| 公開先はfactsに無い | 実行サイト、API目次、OpenAPI、llms.txt、ローカルMCPの入口を記載 | README「使う人向け」「静的 API」「ローカル MCP」 |
-| 道具名・接続先を掲載しない | READMEと試験で確認した道具名とstdio接続を掲載。道具の総数はfactsに欄がないため記載を名前で示した | README「ローカル MCP」・`test/mcp.test.mjs` |
-| 画面・API・MCPの一致結果は未確認 | 新番丁小学校の既定条件に絞って、画面の表示値・事故根拠IDと静的API、MCP応答と静的APIの照合記録を引用 | `submission/screens/check.json`・`scripts/check-browser.mjs`・`test/mcp.test.mjs` |
-| 事故の配布・規約URLは掲載しない | 警察庁の配布・利用規約リンク、および小・中学校区の配布・利用規約・自治体別条件と加工内容を記載 | README「出典と利用条件」・THIRD_PARTY_NOTICES |
-| 画面・実出力は入手後に掲載 | 同梱の実画面を使用。印刷頁は既存カルテ画面を引用して構成を示し、印刷頁数は検査記録を明示 | `submission/screens/`・`delivery.default_print_pages_a4` |
+| 用紙の向きと頁数 | READMEの操作条件に従いA4縦。1頁は既定条件の検査結果として記載 | README「ブラウザーで使う」・`delivery.default_print_pages_a4` |
+| 作品・仕様の公開先 | 実行サイト、API目次、OpenAPI、llms.txt、ローカルMCPの入口を記載 | README「使う人向け」「静的 API」「ローカル MCP」 |
+| 道具名と接続方法 | READMEと試験で確認した道具名とstdio接続を掲載。MCPの入口は道具名で記載 | README「ローカル MCP」・`test/mcp.test.mjs` |
+| 画面・API・MCPの照合範囲 | 新番丁小学校の既定条件に絞って、画面の表示値・事故根拠IDと静的API、MCP応答と静的APIの照合記録を引用 | `submission/screens/check.json`・`scripts/check-browser.mjs`・`test/mcp.test.mjs` |
+| 配布元と利用条件 | 警察庁の配布・利用規約リンク、および小・中学校区の配布・利用規約・自治体別条件と加工内容を記載 | README「出典と利用条件」・THIRD_PARTY_NOTICES |
+| 画面引用と印刷条件 | 同梱の実画面を使用。印刷頁は既存カルテ画面を引用して構成を示し、印刷頁数は検査記録を明示 | `submission/screens/`・`delivery.default_print_pages_a4` |
 | 発表者ノートの配布容量は9,843,078バイト、合計11,814,552バイト | 容量は資料の掲載対象から外した。現行値はサイト9,845,089バイト、合計11,816,563バイト | `delivery.site_bytes`・`delivery.site_and_processed_bytes` |
