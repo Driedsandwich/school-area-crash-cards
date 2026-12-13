@@ -1,0 +1,140 @@
+{
+  "sources": [
+    {
+      "name": "honhyo_2025.csv",
+      "url": "https://www.npa.go.jp/publications/statistics/koutsuu/opendata/2025/honhyo_2025.csv",
+      "retrieved_at": "2026-11-11T14:47:33.179359+00:00",
+      "bytes": 61424195,
+      "sha256": "aad9afb4e6f9dac6e503f4c8252c018f5f27ab498024503084b17c07bc2ee730"
+    },
+    {
+      "name": "codebook_2025.xlsx",
+      "url": "https://www.npa.go.jp/publications/statistics/koutsuu/opendata/2025/codebook_2025.xlsx",
+      "retrieved_at": "2026-11-11T14:47:32.091190+00:00",
+      "bytes": 364559,
+      "sha256": "d46c0cb8d470e0dcb06be123223ba534fc175b5b9d9d029458656811aa826067"
+    },
+    {
+      "name": "fileteigisyo_2025.xlsx",
+      "url": "https://www.npa.go.jp/publications/statistics/koutsuu/opendata/2025/fileteigisyo_2025.xlsx",
+      "retrieved_at": "2026-11-11T14:47:31.986851+00:00",
+      "bytes": 20240,
+      "sha256": "002b4e41fb39d1fba013ed9e7c9a9b42a29ee90e0b964c8e858bc5ee5a1eb748"
+    },
+    {
+      "name": "A27-23_37_GML.zip",
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/A27/A27-23/A27-23_37_GML.zip",
+      "retrieved_at": "2026-11-11T14:47:37.265716+00:00",
+      "bytes": 8954558,
+      "sha256": "1ce5d823b5e71ff4e7459ef990b80e998460e06a54dbad18422625eb2597e1ef"
+    },
+    {
+      "name": "A32-23_37_GML.zip",
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/A32/A32-23/A32-23_37_GML.zip",
+      "retrieved_at": "2026-11-11T14:47:38.655226+00:00",
+      "bytes": 2091185,
+      "sha256": "142290698ccbe3355ab2a0ebfdf9b017aa09d0c67df963f00b7cf580d71c0c65"
+    },
+    {
+      "name": "R5_Terms_of_use_municipality_data.xlsx",
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/codelist/R5_Terms_of_use_municipality_data.xlsx",
+      "retrieved_at": "2026-11-11T14:47:37.061314+00:00",
+      "bytes": 108173,
+      "sha256": "f2f72f2e234c96c63a33a70a187e649a4a40e02a2bdb309c54789632aa7fff45"
+    },
+    {
+      "name": "index.html",
+      "url": "https://www.npa.go.jp/rules/index.html",
+      "retrieved_at": "2026-11-11T14:47:32.324148+00:00",
+      "bytes": 10773,
+      "sha256": "02b66280b0ddbbc1fcfc573751cd0b812dca5d50b488d324d52ff53576b9c753"
+    },
+    {
+      "name": "agreement.html",
+      "url": "https://nlftp.mlit.go.jp/ksj/other/agreement.html",
+      "retrieved_at": "2026-11-11T14:47:37.017811+00:00",
+      "bytes": 27978,
+      "sha256": "f2418a24bda323e3dc6b71ee65ac5f3787e2ee400711f5b0cf39225d35db0add"
+    },
+    {
+      "name": "KsjTmplt-A27-2023.html",
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A27-2023.html",
+      "retrieved_at": "2026-11-11T14:47:37.071812+00:00",
+      "bytes": 252133,
+      "sha256": "b8444a3702719f1002984cce8e5f859e4d91d57b6640c0fc9c54c0253b743e58"
+    },
+    {
+      "name": "KsjTmplt-A32-2023.html",
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A32-2023.html",
+      "retrieved_at": "2026-11-11T14:47:37.970334+00:00",
+      "bytes": 252542,
+      "sha256": "d24ecb663f56f713f7c4fa957ba513c96aab64c326e533f01270d632673613f8"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "data/takamatsu-A27-2023.geojson",
+      "bytes": 879306,
+      "sha256": "9bb8f77aa2bb59135984e690d994016a60c58ee9e75f0ebc395920d164c3fb91",
+      "derived_from": [
+        "A27-23_37_GML.zip"
+      ],
+      "operation": "ZIP内GeoJSONをA27_001=37201で抽出。座標簡略化なし。"
+    },
+    {
+      "path": "data/takamatsu-A32-2023.geojson",
+      "bytes": 667654,
+      "sha256": "2628cebd9c38b9937645f7a3084b394f290b72e3012e8932a59dfa563b56e370",
+      "derived_from": [
+        "A32-23_37_GML.zip"
+      ],
+      "operation": "ZIP内GeoJSONをA32_001=37201で抽出。座標簡略化なし。"
+    },
+    {
+      "path": "data/takamatsu-honhyo-2025.cp932.csv",
+      "bytes": 307721,
+      "sha256": "f423846b344ad6e8d7a6ebc58d8eb9ed8a5fccab667aaa7574f7935e2634b43f",
+      "derived_from": [
+        "honhyo_2025.csv"
+      ],
+      "operation": "都道府県コード=81 かつ市区町村コード=201。全列・原文行を維持。"
+    },
+    {
+      "path": "test/integration/full-report.json",
+      "bytes": 27458,
+      "sha256": "a19e038b7f56ddec559e9163d9abf50b0f5d8c4726c34b6caf1c8b0c813887ae",
+      "derived_from": [
+        "honhyo_2025.csv",
+        "A27-23_37_GML.zip",
+        "A32-23_37_GML.zip"
+      ],
+      "operation": "初期条件による計算結果。fullは香川県、cityは高松市の入力。"
+    },
+    {
+      "path": "test/integration/city-report.json",
+      "bytes": 21169,
+      "sha256": "6bd7b975ceb24300716525ab20f7cc624d69ddf7f61ba99eb98791c7fc816445",
+      "derived_from": [
+        "honhyo_2025.csv",
+        "A27-23_37_GML.zip",
+        "A32-23_37_GML.zip"
+      ],
+      "operation": "初期条件による計算結果。fullは香川県、cityは高松市の入力。"
+    },
+    {
+      "path": "data/example-card.json",
+      "bytes": 15489,
+      "sha256": "e65634ec7c50792b20dc6793efb205b1451ba0ba712cc36b457150bd1bfd79ee",
+      "derived_from": [
+        "takamatsu-honhyo-2025.cp932.csv",
+        "takamatsu-A27-2023.geojson"
+      ],
+      "operation": "最多小学校区のJSONカルテ。"
+    }
+  ],
+  "notes": [
+    "原本CSV/ZIP/XLSX/HTMLは成果物外。source-checks.jsonに確認セルを記録。",
+    "事故CSV県コード81 + 市区町村201 = 高松市37201。県コード81は警察庁独自。",
+    "学校区は学校コードと行政区域コードで同一学区の分割地物を統合。"
+  ]
+}

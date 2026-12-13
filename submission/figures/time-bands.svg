@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 378" width="880" height="378" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <title id="title">既定の時間帯別の事故件数</title>
+  <desc id="desc">高松市全体。平日の朝と夕の事故件数を表示。</desc>
+  <style>
+  text { font-family: "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", sans-serif; fill: #17323d; }
+  .title { font-size: 34px; font-weight: 800; }
+  .heading { font-size: 21px; font-weight: 750; }
+  .small { font-size: 14px; fill: #465f69; }
+  .body { font-size: 17px; }
+  .bold { font-weight: 750; }
+  .count { font-size: 29px; fill: #0c6173; font-weight: 800; }
+</style>
+  <rect width="880" height="378" fill="#ffffff"/>
+  <rect width="880" height="7" fill="#0c6173"/>
+  
+    <text x="34" y="62" class="title" text-anchor="start">高松市 既定の時間帯別の事故件数</text>
+    <text x="34" y="96" class="body" text-anchor="start">2025年発生　平日（祝日を除く）</text>
+    <text x="34" y="121" class="small" text-anchor="start">歩行者・自転車・駆動補助機付自転車が関わった事故（年齢不問）</text>
+    <g>
+        <text x="34" y="172" class="heading" text-anchor="start">朝 07:00–09:00</text>
+        <rect x="245" y="147" width="460" height="35" rx="5" fill="#e4f0f3"/>
+        <rect x="245" y="147" width="460" height="35" rx="5" fill="#176b80"/>
+        <text x="827" y="174" class="count" text-anchor="end">92 件</text>
+      </g><g>
+        <text x="34" y="247" class="heading" text-anchor="start">夕 14:00–18:00</text>
+        <rect x="245" y="222" width="460" height="35" rx="5" fill="#e4f0f3"/>
+        <rect x="245" y="222" width="420" height="35" rx="5" fill="#176b80"/>
+        <text x="827" y="249" class="count" text-anchor="end">84 件</text>
+      </g>
+    <text x="34" y="300" class="small" text-anchor="start">条件に該当する高松市全体の 176件。学区に確定できなかった事故も含みます。</text>
+    <text x="34" y="324" class="small" text-anchor="start">日本時間。開始時刻を含み、終了時刻を含まない。帯の長さは朝2時間・夕4時間。</text>
+    <text x="34" y="351" class="small" text-anchor="start">出典　警察庁「交通事故統計情報のオープンデータ」2025年本票を抽出・集計</text>
+  
+</svg>

@@ -1,0 +1,4 @@
+{
+  "extends": "./packages/crash-core/tsconfig.json",
+  "include": ["packages/crash-core/src/**/*.ts", "packages/crash-core/scripts/**/*.ts", "packages/crash-core/test/**/*.ts"]
+}

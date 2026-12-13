@@ -1,0 +1,21 @@
+{
+  "status": "success",
+  "confidence": 0.96,
+  "claims": {
+    "tests_total": 67,
+    "tests_passed": 67,
+    "tsc_errors": 0,
+    "kagawa_rows": 2649,
+    "kagawa_rows_no_coord": 0,
+    "takamatsu_areas_es": 50,
+    "takamatsu_areas_jh": 22,
+    "terms_row_checked": true
+  },
+  "known_gaps": [
+    "A32の重複区域で初期条件該当10件が複数所属。行政上の理由は未確認で確定件数から除外。",
+    "2023年度学区と2025年・現在の学区の一致、および事故5件の地図上での目視照合は未確認。",
+    "境界約1mは局所距離近似。事故の世界測地系とJGD2011の実現系・時点差や位置誤差は未補正。",
+    "Node 26で検証済み。Node 20そのものでの実行は未確認。"
+  ],
+  "used_outside_help": []
+}

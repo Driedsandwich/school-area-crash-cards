@@ -1,0 +1,1156 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "学区別 歩行者・自転車事故カルテ | School-area crash cards",
+    "version": "1.0.0",
+    "description": "高松市の学校区と事故の発生地点による集計。静的な JSON。Takamatsu crash-location summaries, served as static JSON."
+  },
+  "servers": [
+    {
+      "url": "./api/v1"
+    }
+  ],
+  "paths": {
+    "/index.json": {
+      "get": {
+        "operationId": "getIndex",
+        "description": "ファイルの一覧と学区ID別カルテの相対パス。Start here for file paths.",
+        "responses": {
+          "200": {
+            "description": "JSON response / JSON 応答",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Index"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/areas.json": {
+      "get": {
+        "operationId": "getAreas",
+        "description": "2023年度の小・中学校区。School names, codes and GeoJSON MultiPolygon geometries.",
+        "responses": {
+          "200": {
+            "description": "JSON response / JSON 応答",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Areas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/crashes.json": {
+      "get": {
+        "operationId": "getCrashes",
+        "description": "2025年本票の高松市抽出。Unfiltered Takamatsu rows, including earlier occurrence years present in the file.",
+        "responses": {
+          "200": {
+            "description": "JSON response / JSON 応答",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Crashes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cards/{area_id}.json": {
+      "get": {
+        "operationId": "getCard",
+        "description": "既定条件のカルテ。Use the path in index.json. Scope-wide gaps are reported for this school level.",
+        "parameters": [
+          {
+            "name": "area_id",
+            "in": "path",
+            "required": true,
+            "description": "学区ID / Area ID",
+            "schema": {
+              "type": "string",
+              "pattern": "^(es|jh):37201:[A-Z0-9]+$"
+            },
+            "example": "es:37201:B137220100014"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON response / JSON 応答",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Card"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown area ID / 学区 ID に対応するファイルなし"
+          }
+        }
+      }
+    },
+    "/ranking.json": {
+      "get": {
+        "operationId": "getRanking",
+        "description": "学区種別ごとに既定条件の確定件数順。同数は学区ID順。Crude counts by school level, sorted by count and then area ID.",
+        "responses": {
+          "200": {
+            "description": "JSON response / JSON 応答",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ranking"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Source": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "title",
+          "url",
+          "page_url",
+          "retrieved_at",
+          "sha256",
+          "sha256_prefix",
+          "processing",
+          "terms_urls"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "page_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "sha256_prefix": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{12}$"
+          },
+          "processing": {
+            "type": "string"
+          },
+          "terms_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Envelope": {
+        "type": "object",
+        "required": [
+          "api_version",
+          "data_version",
+          "sources",
+          "conditions",
+          "evidence_ids"
+        ],
+        "properties": {
+          "api_version": {
+            "const": "1.0"
+          },
+          "data_version": {
+            "type": "object",
+            "required": [
+              "id",
+              "files"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "retrieved_at",
+                    "sha256_prefix"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "retrieved_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sha256_prefix": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "conditions": {
+            "description": "null は絞り込みなし / null means unfiltered",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Conditions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_ids": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "area_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "crash_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Conditions": {
+        "type": "object",
+        "required": [
+          "years",
+          "weekdays_only",
+          "time_bands",
+          "modes"
+        ],
+        "properties": {
+          "years": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "weekdays_only": {
+            "type": "boolean",
+            "description": "月〜金かつ祝日当日以外 / Monday–Friday, excluding holidays"
+          },
+          "time_bands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "start",
+                "end"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "開始を含み終了を含まない / start inclusive, end exclusive (JST)"
+          },
+          "modes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ped",
+                "bicycle",
+                "ebike"
+              ]
+            }
+          }
+        }
+      },
+      "Area": {
+        "type": "object",
+        "required": [
+          "area_id",
+          "school_code",
+          "name",
+          "municipality_code",
+          "kind",
+          "source_id",
+          "geometry"
+        ],
+        "properties": {
+          "area_id": {
+            "type": "string"
+          },
+          "school_code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "municipality_code": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "es",
+              "jh"
+            ]
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "geometry": {
+            "type": "object",
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "properties": {
+              "type": {
+                "const": "MultiPolygon"
+              },
+              "coordinates": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Crash": {
+        "type": "object",
+        "required": [
+          "crash_id",
+          "occurred",
+          "weekday",
+          "holiday",
+          "lat",
+          "lon",
+          "ped",
+          "bicycle",
+          "ebike",
+          "fatal",
+          "source_id"
+        ],
+        "properties": {
+          "crash_id": {
+            "type": "string"
+          },
+          "occurred": {
+            "type": "object",
+            "required": [
+              "year",
+              "month",
+              "day",
+              "hour",
+              "minute"
+            ],
+            "properties": {
+              "year": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "month": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "day": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "hour": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minute": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "weekday": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "holiday": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "lat": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -180,
+            "maximum": 180
+          },
+          "ped": {
+            "type": "boolean"
+          },
+          "bicycle": {
+            "type": "boolean"
+          },
+          "ebike": {
+            "type": "boolean"
+          },
+          "fatal": {
+            "type": "boolean"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        }
+      },
+      "Gaps": {
+        "type": "object",
+        "required": [
+          "scope",
+          "no_coordinate",
+          "unassigned",
+          "boundary",
+          "multiple",
+          "crash_ids"
+        ],
+        "properties": {
+          "scope": {
+            "const": "input_dataset",
+            "description": "高松市全体、当該学校種別 / city-wide, per school level"
+          },
+          "no_coordinate": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unassigned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "boundary": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "multiple": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "crash_ids": {
+            "type": "object",
+            "required": [
+              "no_coordinate",
+              "unassigned",
+              "boundary",
+              "multiple"
+            ],
+            "properties": {
+              "no_coordinate": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unassigned": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "boundary": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "multiple": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Coverage": {
+        "type": "object",
+        "required": [
+          "file_years",
+          "nominal_occurrence_years",
+          "observed_occurrence_years"
+        ],
+        "properties": {
+          "file_years": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "nominal_occurrence_years": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "observed_occurrence_years": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "required": [
+          "area_id",
+          "conditions",
+          "status",
+          "coverage",
+          "count",
+          "by_mode",
+          "by_time_band",
+          "fatal_crashes",
+          "crash_ids",
+          "gaps",
+          "ambiguous_candidate_crash_ids",
+          "sources"
+        ],
+        "properties": {
+          "area_id": {
+            "type": "string"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/Conditions"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "partial",
+              "no_data"
+            ]
+          },
+          "coverage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Coverage"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "missing_years",
+                  "observed_only_years"
+                ],
+                "properties": {
+                  "missing_years": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "observed_only_years": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "by_mode": {
+            "type": "object",
+            "required": [
+              "ped",
+              "bicycle",
+              "ebike"
+            ],
+            "properties": {
+              "ped": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "bicycle": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "ebike": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          },
+          "by_time_band": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "start",
+                "end",
+                "count"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "fatal_crashes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "crash_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gaps": {
+            "$ref": "#/components/schemas/Gaps"
+          },
+          "ambiguous_candidate_crash_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Index": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Envelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "endpoints",
+              "cards",
+              "documentation",
+              "note",
+              "conditions"
+            ],
+            "properties": {
+              "endpoints": {
+                "type": "object",
+                "required": [
+                  "areas",
+                  "crashes",
+                  "ranking"
+                ],
+                "properties": {
+                  "areas": {
+                    "type": "string"
+                  },
+                  "crashes": {
+                    "type": "string"
+                  },
+                  "ranking": {
+                    "type": "string"
+                  }
+                }
+              },
+              "cards": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "documentation": {
+                "type": "object",
+                "required": [
+                  "openapi",
+                  "llms"
+                ],
+                "properties": {
+                  "openapi": {
+                    "type": "string"
+                  },
+                  "llms": {
+                    "type": "string"
+                  }
+                }
+              },
+              "note": {
+                "type": "string"
+              },
+              "conditions": {
+                "$ref": "#/components/schemas/Conditions"
+              }
+            }
+          }
+        ]
+      },
+      "Areas": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Envelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "scope",
+              "area_inputs",
+              "areas",
+              "conditions"
+            ],
+            "properties": {
+              "scope": {
+                "type": "object"
+              },
+              "area_inputs": {
+                "type": "object"
+              },
+              "areas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Area"
+                }
+              },
+              "conditions": {
+                "type": "null"
+              }
+            }
+          }
+        ]
+      },
+      "Crashes": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Envelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "scope",
+              "input_sources",
+              "input_stats",
+              "coverage",
+              "crashes",
+              "conditions"
+            ],
+            "properties": {
+              "scope": {
+                "type": "object"
+              },
+              "input_sources": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "input_stats": {
+                "type": "object",
+                "required": [
+                  "input_rows",
+                  "prefecture_rows",
+                  "loaded_rows",
+                  "no_coordinate"
+                ],
+                "properties": {
+                  "input_rows": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "prefecture_rows": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "loaded_rows": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "no_coordinate": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "coverage": {
+                "$ref": "#/components/schemas/Coverage"
+              },
+              "crashes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Crash"
+                }
+              },
+              "conditions": {
+                "type": "null"
+              }
+            }
+          }
+        ]
+      },
+      "Card": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Envelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "schema_version",
+              "area",
+              "summary",
+              "attribution",
+              "data_versions",
+              "method",
+              "limitations",
+              "points",
+              "conditions"
+            ],
+            "properties": {
+              "schema_version": {
+                "type": "string"
+              },
+              "area": {
+                "type": "object",
+                "required": [
+                  "area_id",
+                  "school_code",
+                  "name",
+                  "municipality_code",
+                  "kind",
+                  "source_id",
+                  "polygons"
+                ],
+                "properties": {
+                  "area_id": {
+                    "type": "string"
+                  },
+                  "school_code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "municipality_code": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "es",
+                      "jh"
+                    ]
+                  },
+                  "source_id": {
+                    "type": "string"
+                  },
+                  "polygons": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "summary": {
+                "$ref": "#/components/schemas/Summary"
+              },
+              "attribution": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "data_versions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "method": {
+                "type": "object"
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Crash"
+                }
+              },
+              "conditions": {
+                "$ref": "#/components/schemas/Conditions"
+              }
+            }
+          }
+        ]
+      },
+      "Ranking": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Envelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "scope",
+              "matched_city",
+              "groups",
+              "gaps_by_kind",
+              "note",
+              "conditions"
+            ],
+            "properties": {
+              "scope": {
+                "type": "object"
+              },
+              "matched_city": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "groups": {
+                "type": "object",
+                "required": [
+                  "es",
+                  "jh"
+                ],
+                "properties": {
+                  "es": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "area_id",
+                        "name",
+                        "school_code",
+                        "count",
+                        "crash_ids"
+                      ],
+                      "properties": {
+                        "area_id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "school_code": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "crash_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "jh": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "area_id",
+                        "name",
+                        "school_code",
+                        "count",
+                        "crash_ids"
+                      ],
+                      "properties": {
+                        "area_id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "school_code": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "crash_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "gaps_by_kind": {
+                "type": "object",
+                "required": [
+                  "es",
+                  "jh"
+                ],
+                "properties": {
+                  "es": {
+                    "$ref": "#/components/schemas/Gaps"
+                  },
+                  "jh": {
+                    "$ref": "#/components/schemas/Gaps"
+                  }
+                }
+              },
+              "note": {
+                "type": "string"
+              },
+              "conditions": {
+                "$ref": "#/components/schemas/Conditions"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

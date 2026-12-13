@@ -1,0 +1,269 @@
+{
+  "data_version": {
+    "id": "takamatsu-aad9afb4e6f9-1ce5d823b5e7-142290698ccb",
+    "files": [
+      {
+        "id": "honhyo_2025.csv",
+        "retrieved_at": "2026-11-11T14:47:33.179359+00:00",
+        "sha256_prefix": "aad9afb4e6f9"
+      },
+      {
+        "id": "A27-23_37_GML.zip",
+        "retrieved_at": "2026-11-11T14:47:37.265716+00:00",
+        "sha256_prefix": "1ce5d823b5e7"
+      },
+      {
+        "id": "A32-23_37_GML.zip",
+        "retrieved_at": "2026-11-11T14:47:38.655226+00:00",
+        "sha256_prefix": "142290698ccb"
+      }
+    ]
+  },
+  "scope": {
+    "prefecture_code": "81",
+    "municipality_code": "201",
+    "municipality": "高松市",
+    "prefecture": "香川県",
+    "jis_municipality_code": "37201",
+    "file_years": [
+      2025
+    ],
+    "nominal_occurrence_years": [
+      2025
+    ],
+    "observed_occurrence_years": [
+      2020,
+      2024,
+      2025
+    ],
+    "boundary_sources": [
+      {
+        "id": "A27-23_37_GML.zip",
+        "version": "2023",
+        "title": "国土交通省「国土数値情報（小学校区）」2023年度",
+        "page_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A27-2023.html",
+        "processing": "高松市抽出、空間照合、描画",
+        "url": "https://nlftp.mlit.go.jp/ksj/gml/data/A27/A27-23/A27-23_37_GML.zip",
+        "retrieved_at": "2026-11-11T14:47:37.265716+00:00",
+        "sha256": "1ce5d823b5e71ff4e7459ef990b80e998460e06a54dbad18422625eb2597e1ef",
+        "sha256_prefix": "1ce5d823b5e7",
+        "terms_urls": [
+          "https://nlftp.mlit.go.jp/ksj/other/agreement.html",
+          "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A27-2023.html",
+          "https://nlftp.mlit.go.jp/ksj/gml/codelist/R5_Terms_of_use_municipality_data.xlsx"
+        ]
+      },
+      {
+        "id": "A32-23_37_GML.zip",
+        "version": "2023",
+        "title": "国土交通省「国土数値情報（中学校区）」2023年度",
+        "page_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A32-2023.html",
+        "processing": "高松市抽出、空間照合、描画",
+        "url": "https://nlftp.mlit.go.jp/ksj/gml/data/A32/A32-23/A32-23_37_GML.zip",
+        "retrieved_at": "2026-11-11T14:47:38.655226+00:00",
+        "sha256": "142290698ccbe3355ab2a0ebfdf9b017aa09d0c67df963f00b7cf580d71c0c65",
+        "sha256_prefix": "142290698ccb",
+        "terms_urls": [
+          "https://nlftp.mlit.go.jp/ksj/other/agreement.html",
+          "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A32-2023.html",
+          "https://nlftp.mlit.go.jp/ksj/gml/codelist/R5_Terms_of_use_municipality_data.xlsx"
+        ]
+      }
+    ]
+  },
+  "counts": {
+    "national_source_rows": 287023,
+    "kagawa_rows": 2649,
+    "kagawa_no_coordinate": 0,
+    "takamatsu_rows": 1432,
+    "takamatsu_no_coordinate": 0,
+    "takamatsu_rows_by_occurrence_year": {
+      "2020": 1,
+      "2024": 42,
+      "2025": 1389
+    },
+    "area_count": {
+      "es": 50,
+      "jh": 22
+    },
+    "area_source_features": {
+      "es": 50,
+      "jh": 22
+    },
+    "default_filter": {
+      "takamatsu_count": 176,
+      "takamatsu_by_mode": {
+        "ped": 33,
+        "bicycle": 142,
+        "ebike": 6
+      },
+      "takamatsu_by_time_band": [
+        {
+          "id": "morning",
+          "start": "07:00",
+          "end": "09:00",
+          "count": 92
+        },
+        {
+          "id": "afternoon",
+          "start": "14:00",
+          "end": "18:00",
+          "count": 84
+        }
+      ],
+      "takamatsu_assignment_by_kind": {
+        "es": {
+          "assigned": 173,
+          "no_coordinate": 0,
+          "unassigned": 0,
+          "boundary": 3,
+          "multiple": 0
+        },
+        "jh": {
+          "assigned": 164,
+          "no_coordinate": 0,
+          "unassigned": 0,
+          "boundary": 2,
+          "multiple": 10
+        }
+      },
+      "kagawa_count": 293,
+      "kagawa_assignment_by_kind": {
+        "es": {
+          "assigned": 173,
+          "unassigned": 117,
+          "boundary": 3,
+          "multiple": 0,
+          "no_coordinate": 0
+        },
+        "jh": {
+          "assigned": 164,
+          "unassigned": 117,
+          "boundary": 2,
+          "multiple": 10,
+          "no_coordinate": 0
+        }
+      }
+    },
+    "example": {
+      "area_id": "es:37201:B137220100014",
+      "name": "新番丁小学校",
+      "count": 15,
+      "by_mode": {
+        "ped": 8,
+        "bicycle": 10,
+        "ebike": 2
+      },
+      "by_time_band": [
+        {
+          "id": "morning",
+          "start": "07:00",
+          "end": "09:00",
+          "count": 7
+        },
+        {
+          "id": "afternoon",
+          "start": "14:00",
+          "end": "18:00",
+          "count": 8
+        }
+      ]
+    }
+  },
+  "attributes": {
+    "original_csv_columns": 68,
+    "packaged_crash_fields": 11,
+    "packaged_crash_occurrence_fields": 5,
+    "packaged_area_fields": 7
+  },
+  "tests": {
+    "command": "npm test",
+    "total": 79,
+    "passed": 79,
+    "failed": 0,
+    "files": 4
+  },
+  "delivery": {
+    "site_bytes": 9840642,
+    "processed_bytes": 1971474,
+    "site_and_processed_bytes": 11812116,
+    "api_files": 76,
+    "card_files": 72,
+    "overflow_390_px": 0,
+    "default_print_pages_a4": 1
+  },
+  "assumptions": {
+    "conditions": {
+      "years": {
+        "from": 2025,
+        "to": 2025
+      },
+      "weekdays_only": true,
+      "time_bands": [
+        {
+          "id": "morning",
+          "start": "07:00",
+          "end": "09:00"
+        },
+        {
+          "id": "afternoon",
+          "start": "14:00",
+          "end": "18:00"
+        }
+      ],
+      "modes": [
+        "ped",
+        "bicycle",
+        "ebike"
+      ]
+    },
+    "method": {
+      "boundary_meters": 1,
+      "boundary_distance": "local_equirectangular",
+      "assignment": "unique_interior_only",
+      "gaps_scope": "input_dataset",
+      "age_filter": false,
+      "crash_parties": "A_or_B",
+      "time_zone": "Asia/Tokyo"
+    },
+    "limitations": [
+      "事故の発生場所による集計であり、児童生徒・通学中の事故に限定していません。",
+      "学区の基準年度と事故の発生年・現在の通学区域が一致するかは未確認です。",
+      "境界・複数学区・座標なし・未割当は確定件数に含めません。欠けは入力全体の条件該当件数です。",
+      "警察庁の世界測地系と学区のJGD2011を経緯度で重ねています。測地基準・観測時点の差や位置誤差は未補正です。"
+    ],
+    "modes_can_overlap": true,
+    "times_include_start_exclude_end": true,
+    "count_levels_separately": true,
+    "normalized_by_traffic": false
+  },
+  "evidence": {
+    "source_manifest": "data/manifests/source-manifest.json",
+    "kagawa_preparation_report": "packages/crash-core/test/integration/full-report.json",
+    "kagawa_preparation_report_sha256": "a19e038b7f56ddec559e9163d9abf50b0f5d8c4726c34b6caf1c8b0c813887ae",
+    "takamatsu_preparation_report": "packages/crash-core/test/integration/city-report.json",
+    "browser": "submission/screens/check.json",
+    "tests_by_file": [
+      {
+        "path": "test/mcp.test.mjs",
+        "total": 5,
+        "passed": 5
+      },
+      {
+        "path": "test/project.test.mjs",
+        "total": 7,
+        "passed": 7
+      },
+      {
+        "path": "packages/crash-core/test/core.test.ts",
+        "total": 58,
+        "passed": 58
+      },
+      {
+        "path": "packages/crash-core/test/integration/real-data.test.ts",
+        "total": 9,
+        "passed": 9
+      }
+    ]
+  }
+}

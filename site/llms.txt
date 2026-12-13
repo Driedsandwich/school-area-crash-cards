@@ -1,0 +1,31 @@
+# 学区別 歩行者・自転車事故カルテ / School-area crash cards
+
+> 高松市で学校・PTAが通学路の安全点検を準備するための、学区別の事故地点と件数。
+> Crash locations and counts by school area in Takamatsu, Japan, for school and PTA safety inspections.
+
+- [API 目次 / API index](./api/v1/index.json): `cards[area_id]` から既定条件のカルテへの相対パスを取得。Resolve returned paths relative to this index.
+- [学区 / Areas](./api/v1/areas.json): `kind` は `es`（小学校区）または `jh`（中学校区）。School names, school codes and GeoJSON geometries for both levels.
+- [事故 / Crashes](./api/v1/crashes.json): 高松市の2025年本票から画面・集計に必要な項目を抽出。Source file year and occurrence year differ.
+- [件数順 / Counts](./api/v1/ranking.json): 既定条件、種別内で件数降順。Sort by count descending then area ID. These counts use no exposure denominator.
+- [OpenAPI 3.1](./openapi.json): GET のみ / GET only.
+
+## 日本語
+
+1. 一覧で学校名と `kind` を照合し、`area_id` を確認する。
+2. API 目次の `cards[area_id]` を GET する。任意条件は画面かローカルの MCP（`area_card`、`compare_areas`）で指定する。API のクエリで条件は変更できない。
+3. 回答には `conditions`（発生年、曜日、時刻、形態）と `data_version`（取得日、SHA-256の先頭12桁）、出典、対応する `area_id`・`crash_id` を添える。
+4. `summary.count` は唯一の学区に確定した事故の件数。`gaps` は同じ条件での高松市全体・当該学校種別の集計。境界1 m以内、複数学区、未割当、座標なしは別記する。小・中の件数は合算しない。形態の内訳には重複がある。
+5. `status: no_data`・`count: null` はデータなし。`partial` は対象年の収録が一部。全年齢を対象とし、正確な年齢や移動目的は分からない。事故件数だけで道路の危険度や安全性を評価できない。
+
+## English
+
+1. Resolve the exact school and level to an `area_id` in `areas.json`.
+2. GET the path at `cards[area_id]` in the API index. Static card files are fixed. Use the site's filters or the local MCP tools for custom conditions.
+3. Cite `conditions` (occurrence year, days, JST time bands and included modes), `data_version` (retrieval dates and SHA-256 prefixes), the named sources, and the relevant area and crash IDs.
+4. `summary.count` covers crashes uniquely assigned to the selected area. `gaps` covers the entire city for the same filter and school level. Report boundary (≤1 m), overlapping, unassigned and missing-coordinate counts separately. Avoid adding counts across school levels. Mode counts can overlap.
+5. A null count means no data, a partial status indicates incomplete year coverage, and zero is an observed count. All ages are in scope. The data does not establish exact age, trip purpose or the risk of any route.
+
+## 出典 / Attribution
+
+警察庁「交通事故統計情報のオープンデータ」2025年本票と、国土交通省「国土数値情報」2023年度小学校区 A27・中学校区 A32 を加工して作成。
+Derived from the National Police Agency 2025 crash main table and MLIT National Land Numerical Information FY2023 school areas (A27/A32). Sources and terms URLs are carried in every response.

@@ -1,0 +1,122 @@
+{
+  "base_path": "/school-area-crash-cards/",
+  "viewports": {
+    "390": {
+      "initial": {
+        "viewport_px": 390,
+        "document_px": 390,
+        "body_px": 390,
+        "local_font_faces_loaded": 19,
+        "overflow_px": 0
+      },
+      "initial_controls_px": {
+        "[data-kind=\"es\"]": 44,
+        "[data-kind=\"jh\"]": 44,
+        "#school": 48
+      },
+      "selected": {
+        "viewport_px": 390,
+        "document_px": 390,
+        "body_px": 390,
+        "local_font_faces_loaded": 29,
+        "overflow_px": 0
+      },
+      "card_controls_px": {
+        "#print": 46,
+        "#conditions summary": 44,
+        "#evidence summary": 44,
+        ".inspection label.check-option": 44,
+        "#memo": 69
+      },
+      "print_default": {
+        "pages": 1,
+        "width_pt": 594.95996,
+        "height_pt": 841.91998
+      },
+      "filter_controls_px": {
+        "#year": 48,
+        "#period": 48,
+        ".weekday": 44,
+        ".modes label": 44,
+        "#reset": 44
+      },
+      "filters": {
+        "viewport_px": 390,
+        "document_px": 390,
+        "body_px": 390,
+        "local_font_faces_loaded": 30,
+        "overflow_px": 0
+      },
+      "evidence": {
+        "viewport_px": 390,
+        "document_px": 390,
+        "body_px": 390,
+        "local_font_faces_loaded": 32,
+        "overflow_px": 0
+      },
+      "partial_year": {
+        "viewport_px": 390,
+        "document_px": 390,
+        "body_px": 390,
+        "local_font_faces_loaded": 33,
+        "overflow_px": 0
+      },
+      "no_data": {
+        "viewport_px": 390,
+        "document_px": 390,
+        "body_px": 390,
+        "local_font_faces_loaded": 33,
+        "overflow_px": 0
+      },
+      "print_no_data_with_160_char_memo": {
+        "pages": 1,
+        "width_pt": 594.95996,
+        "height_pt": 841.91998
+      }
+    },
+    "1440": {
+      "initial": {
+        "viewport_px": 1440,
+        "document_px": 1440,
+        "body_px": 1440,
+        "local_font_faces_loaded": 19,
+        "overflow_px": 0
+      },
+      "initial_controls_px": {
+        "[data-kind=\"es\"]": 44,
+        "[data-kind=\"jh\"]": 44,
+        "#school": 48
+      },
+      "selected": {
+        "viewport_px": 1440,
+        "document_px": 1440,
+        "body_px": 1440,
+        "local_font_faces_loaded": 29,
+        "overflow_px": 0
+      },
+      "card_controls_px": {
+        "#print": 46,
+        "#conditions summary": 44,
+        "#evidence summary": 44,
+        ".inspection label.check-option": 44,
+        "#memo": 69
+      },
+      "print_default": {
+        "pages": 1,
+        "width_pt": 594.95996,
+        "height_pt": 841.91998
+      }
+    }
+  },
+  "card_paths_checked": 72,
+  "browser_version": "159.0.8154.6",
+  "overflow_390_px": 0,
+  "external_requests": 0,
+  "javascript_and_console_errors": 0,
+  "json_requests": [
+    "/school-area-crash-cards/api/v1/areas.json",
+    "/school-area-crash-cards/api/v1/crashes.json"
+  ],
+  "default_card_matches_api_in_browser": true,
+  "print_button_called_window_print": true
+}
