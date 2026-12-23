@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>学区別 歩行者・自転車事故カルテ | DriedSandwich</title>
 <style>
   :root {
-    font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+    font-family: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", sans-serif;
     color: #17323d;
     background: #e4f0f3;
     --ink: #17323d;
@@ -20,13 +20,16 @@
     --back: #f4f7f8;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  body, h1, h2, h3, p, figure, dl, dd { margin: 0; }
-  body { font-size: 30px; line-height: 1.5; }
+  body, h1, h2, h3, p, figure, blockquote { margin: 0; }
+  body { font-size: 30px; line-height: 1.5; word-break: auto-phrase; }
+main { counter-reset: slide; }
+.keep { white-space: nowrap; }
   a { color: var(--teal); text-underline-offset: .18em; }
   :focus-visible { outline: 3px solid var(--teal); outline-offset: 5px; }
   [hidden] { display: none !important; }
   .slide {
     position: relative;
+    counter-increment: slide;
     width: 1920px;
     height: 1080px;
     margin: 0 auto 24px;
@@ -42,9 +45,7 @@
   h1 { font-size: 70px; margin: 10px 0 12px; letter-spacing: -.025em; }
   h2 { font-size: 61px; margin: 8px 0 12px; letter-spacing: -.025em; }
   h3 { font-size: 36px; margin-bottom: 12px; }
-  h1, h2, h3, .metric strong { white-space: nowrap; }
   .lead { color: var(--muted); font-size: 33px; }
-  .accent { color: var(--teal); }
   .body { min-width: 0; min-height: 0; }
   .stack { display: grid; align-content: start; gap: 20px; }
   .split { display: grid; align-content: start; grid-template-columns: minmax(0, 1.61fr) minmax(0, 1fr); gap: 32px; }
@@ -56,20 +57,31 @@
   .aside article:first-child { padding-top: 5px; }
   .aside article p + p { margin-top: 10px; }
   footer {
-    display: flex;
-    justify-content: space-between;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: baseline;
+    min-height: 48px;
     gap: 22px;
     border-top: 2px solid var(--line);
     padding-top: 10px;
     color: var(--muted);
     font-size: 24px;
   }
+  footer > :nth-child(2) { justify-self: end; text-align: right; }
+  footer::after {
+    content: counter(slide, decimal-leading-zero);
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    translate: -50% 0;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
   footer a { color: inherit; }
   .small, figcaption { font-size: 24px; color: var(--muted); }
   figcaption { margin-top: 9px; }
   .stage { position: relative; background: var(--back); border: 2px solid var(--line); border-radius: 18px; }
-  .stage.hero { height: 587px; }
   .crop {
     position: relative;
     width: calc(var(--w) * var(--zoom));
@@ -85,35 +97,37 @@
     top: calc(-1 * var(--y) * var(--zoom));
     left: calc(-1 * var(--x) * var(--zoom));
   }
-  .overview-shot {
-    --x: 303px; --y: 135px; --w: 834px; --h: 562px; --zoom: .99;
-    position: absolute; left: 174px; top: 18px;
-    clip-path: polygon(0 0,100% 0,100% 100%,37.5% 100%,37.5% 87%,21.2% 87%,21.2% 100%,0 100%);
-  }
   .pin, .step {
     display: inline-grid;
     place-items: center;
-    width: 53px;
-    height: 53px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     background: var(--teal);
     color: var(--paper);
-    font-size: 34px;
+    font-size: 31px;
     font-weight: 700;
     line-height: 1;
     flex: none;
   }
   .pin { position: absolute; border: 2px solid var(--paper); z-index: 1; }
-  .pin::after { content: ""; width: 29px; height: 2px; background: var(--teal); position: absolute; left: 100%; }
-  .pin.choose { left: 100px; top: 23px; }
-  .pin.locate { left: 100px; top: 163px; }
-  .pin.print { top: -26px; left: -22px; }
-  .pin.print::after { display: none; }
+  .pin::after {
+    content: "";
+    position: absolute;
+    width: var(--leader, 28px);
+    height: 2px;
+    background: var(--teal);
+    left: 100%;
+  }
+  .pin.down::after {
+    width: 2px;
+    height: var(--leader, 12px);
+    left: 50%;
+    top: 100%;
+  }
   .tagline { display: flex; gap: 16px; align-items: center; margin-bottom: 11px; }
   .tagline h3 { margin: 0; }
-  .tour .aside article { padding: 13px 0; }
-  .tour .aside article:first-child { padding-top: 4px; }
-  .tour .aside p { margin-left: 69px; font-size: 28px; line-height: 1.42; }
+  .tour .aside p { margin-left: 64px; font-size: 30px; line-height: 1.42; }
   .print-badge {
     position: absolute; right: 26px; bottom: 27px; width: 220px;
     padding: 22px 12px 16px; background: var(--paper); border: 2px solid var(--line);
@@ -127,10 +141,10 @@
     background-repeat: no-repeat;
   }
   .card-map {
-    --x: 322px; --y: 356px; --w: 796px; --h: 303px; --zoom: 1.29;
-    clip-path: polygon(0 0,100% 0,100% 100%,31.3% 100%,31.3% 82.4%,16.6% 82.4%,16.6% 100%,0 100%);
+    --x: 322px; --y: 356px; --w: 796px; --h: 303px;
+    
   }
-  .screen-top { --x: 304px; --y: 79px; --w: 832px; --h: 105px; --zoom: 1.24; }
+  .screen-top { --x: 304px; --y: 79px; --w: 832px; --h: 105px; }
   .screen-frame { background: var(--back); border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
   .note {
     background: var(--wash); border-left: 5px solid var(--teal);
@@ -138,41 +152,35 @@
   }
   .note strong { color: var(--dark); }
   .metrics, .facts-row { display: grid; gap: 15px; }
-  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .facts-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric {
     background: var(--back); border: 2px solid var(--line);
     border-radius: 12px; padding: 14px 20px;
   }
   .metric.hot { background: var(--wash); border-color: var(--teal); }
-  .metric strong, .big { font-size: 59px; color: var(--teal); font-variant-numeric: tabular-nums; line-height: 1.12; }
+  .metric strong { font-size: 59px; color: var(--teal); font-variant-numeric: tabular-nums; line-height: 1.12; }
   .metric p { color: var(--muted); }
   .paper-model {
     background: var(--paper); border: 2px solid var(--line);
     border-top: 8px solid var(--teal); border-radius: 10px;
-    padding: 21px 26px; margin: 0 auto; width: 740px;
+    padding: 14px 20px 10px; margin: 0 auto;
   }
-  .print-card { --x: 322px; --y: 211px; --w: 796px; --h: 143px; --zoom: .86; }
-  .paper-map { --zoom: .86; }
-  .inspection-shot { --x: 323px; --y: 843px; --w: 794px; --h: 76px; --zoom: .86; }
+  .print-card { --x: 322px; --y: 211px; --w: 796px; --h: 103px; }
+  .print-map-heading { --x: 322px; --y: 330px; --w: 796px; --h: 22px; }
+  .paper-model .card-map {
+    --h: 282px;
+    
+  }
+  .inspection-shot { --x: 322px; --y: 843px; --w: 796px; --h: 72px; }
   .print-row {
-    margin: 9px 0; padding: 10px 12px; border-radius: 6px; background: var(--wash);
-    font-weight: 700; font-size: 27px;
+    margin: 7px 0; padding: 5px 12px; border-radius: 6px; background: var(--wash);
+    font-weight: 700; font-size: 30px;
   }
-  .paper-model .small { margin-top: 10px; }
-  .compact-map { --zoom: 1.16; }
-  .bands { display: flex; gap: 20px; flex-wrap: wrap; font-weight: 700; }
-  .footer-shot { --x: 302px; --y: 698px; --w: 836px; --h: 137px; --zoom: 1.22; }
-  .callout {
-    margin: 26px 0 0 143px; width: max-content; max-width: 80%;
-    position: relative; border: 2px solid var(--teal); background: var(--paper);
-    border-radius: 10px; color: var(--teal); font-weight: 700; padding: 12px 19px;
-  }
-  .callout::before { content: ""; position: absolute; bottom: 100%; left: 26px; height: 43px; border-left: 2px solid var(--teal); }
-  .procedure { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--line); }
-  .procedure li { padding: 12px 9px; display: grid; grid-template-columns: 170px 1fr; gap: 14px; border-bottom: 2px solid var(--line); }
-  .procedure b { color: var(--teal); }
-  code { font-family: inherit; font-weight: 700; overflow-wrap: anywhere; }
+  .print-stage { padding: 9px 12px; }
+  .print-stage figcaption { text-align: center; margin-top: 4px; }
+  .bands { display: flex; gap: 36px; flex-wrap: wrap; font-weight: 700; }
+  .bands > span { white-space: nowrap; }
+  code { font-family: inherit; }
   table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
   th, td { padding: 11px 16px; border-bottom: 2px solid var(--line); text-align: left; }
   thead th { background: var(--wash); color: var(--dark); }
@@ -181,20 +189,220 @@
   .panel { padding: 24px 26px; border: 2px solid var(--line); border-radius: 14px; background: var(--back); }
   .panel p + p { margin-top: 12px; }
   .workflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-  .workflow article { padding: 22px 22px 24px; border-top: 5px solid var(--teal); background: var(--back); }
-  .workflow h3 { margin-top: 9px; }
-  .tools th { width: 32%; }
-  .tools td { font-weight: 400; }
-  .source-layout { align-content: space-between; gap: 18px; }
+  .workflow article { padding: 12px 8px 0; border-top: 2px solid var(--line); }
+  .workflow h3 { margin-top: 6px; }
+  .comparison th:first-child { width: 24%; }
+  .comparison th:nth-child(2) { width: 34%; }
+  .comparison tbody th, .comparison td { vertical-align: top; padding: 19px 16px; }
+  .comparison tbody th { font-weight: 500; }
+  .comparison tbody td { font-weight: 400; }
+  .comparison tbody td:last-child { background: var(--back); }
+  .comparison td strong { color: var(--dark); }
+  .source-layout { align-content: space-between; gap: 18px; padding-bottom: 10px; }
   .source-layout .split { grid-template-columns: 1fr 1.36fr; }
+  .source-layout .split > .stack { gap: 14px; }
   .source-layout .panel { padding: 15px 22px; }
-  .sources article { border-top: 2px solid var(--line); padding: 10px 0 8px; }
+  .sources article { border-top: 2px solid var(--line); padding: 15px 0 20px; }
   .supplement { border-top: 2px solid var(--line); padding-top: 10px; font-size: 24px; line-height: 1.4; }
   .supplement h3 { font-size: 26px; margin-bottom: 4px; }
   .supplement ul { margin: 0; padding-left: 1.3em; }
-  .sources article h3 { margin-bottom: 4px; }
+  .sources article h3 { font-size: 42px; margin-bottom: 8px; }
   .sources article p + p { margin-top: 5px; }
   .links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  /* Opening tour */
+  #tour h1 { font-size: 76px; margin-bottom: 7px; }
+  #tour .intro { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 24px; }
+  #tour .purpose { color: var(--dark); font-size: 35px; font-weight: 700; }
+  #tour .lead { font-size: 30px; }
+  #tour .body { grid-template-columns: 1190px minmax(0, 1fr); }
+  #tour .screen-frame { padding: 10px 18px 8px; }
+  .screen-citation { position: relative; padding: 44px 0 0 25px; }
+  .screen-top { --zoom: 1.35; margin-bottom: 4px; }
+  .screen-citation .card-map { --zoom: 1.411; }
+  .screen-citation .pin.choose { left: 445px; top: 0; }
+  .screen-citation .pin.print { left: 1025px; top: 0; }
+  .screen-citation .pin.locate { left: -15px; top: 330px; }
+  .screen-citation .pin.locate::after { width: 12px; }
+  #tour .aside article { padding: 12px 0; }
+  #tour .aside article:last-child { padding-bottom: 0; }
+  #tour .aside p { font-size: 28px; }
+  #tour .aside article:first-child { padding-top: 0; }
+  #tour .aside p, .tour-count { margin-left: 64px; }
+  #tour .tagline { margin-bottom: 8px; }
+  .tour-count { color: var(--teal); font-weight: 700; line-height: 1.05; }
+  .tour-count strong { font-size: 69px; }
+  .tour-print { display: flex; gap: 17px; align-items: center; }
+  .tour-print .paper-icon { margin: 0; flex: 0 0 68px; height: 91px; background-position: 8px 12px, 8px 25px, 8px 65px; background-size: 40px 4px, 48px 30px, 48px 17px; }
+
+  /* Municipal inspection example */
+  #problem .body { gap: 28px; }
+  #problem .split { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 44px; }
+  .inspection-example { padding: 30px 34px; }
+  .inspection-example h3 { margin-bottom: 5px; }
+  .inspection-count {
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+    margin: 24px 0;
+    padding: 4px 26px 10px;
+    background: var(--wash);
+    border-left: 5px solid var(--teal);
+  }
+  .inspection-count strong { color: var(--teal); font-size: 118px; line-height: 1.03; }
+  .inspection-count > span { color: var(--dark); font-size: 42px; font-weight: 700; }
+  .inspection-report p { color: var(--muted); }
+  .inspection-report blockquote { color: var(--dark); font-size: 37px; font-weight: 700; margin-bottom: 13px; }
+  .inspection-policy { border-top: 2px solid var(--line); padding-top: 25px; }
+  .inspection-policy p + p { margin-top: 20px; }
+  #problem .note { display: flex; gap: 30px; align-items: baseline; }
+  #problem .note strong { flex: none; }
+
+  /* Screen walkthrough */
+  .stage.hero { height: 698px; }
+  .overview-controls, .overview-heading, .overview-map { position: absolute; }
+  .overview-controls {
+    --x: 304px; --y: 135px; --w: 832px; --h: 63px; --zoom: 1.44;
+    left: 49px; top: 15px;
+  }
+  .overview-heading {
+    --x: 306px; --y: 224px; --w: 828px; --h: 54px; --zoom: 1.44;
+    left: 51px; top: 111px;
+  }
+  .overview-map {
+    --x: 465px; --y: 283px; --w: 510px; --h: 413px; --zoom: 1.20;
+    left: 186px; top: 193px;
+    
+  }
+  .hero .pin.choose { left: 9px; top: 34px; --leader: 29px; }
+  .hero .pin.locate { left: 97px; top: 268px; --leader: 43px; }
+  .hero .pin.print { top: -24px; left: -24px; }
+  .hero .pin.print::after { display: none; }
+  .tour .aside article { padding: 24px 0; }
+  .tour .aside article:first-child { padding-top: 4px; }
+
+  /* Counts and comparisons */
+  #reading .split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 38px; }
+  #reading .stack { gap: 22px; }
+  #reading .stack h3 { margin-bottom: 0; }
+  #reading .aside article { padding: 26px 0; }
+  #reading .aside article:first-child { padding-top: 0; }
+  .metrics { grid-template-columns: 1.55fr repeat(2, 1fr); align-items: stretch; }
+  .metrics .metric { align-content: center; padding: 15px 24px; }
+  .metrics .metric:not(.hot) { background: none; border: 0; border-radius: 0; border-left: 2px solid var(--line); }
+  .metrics .metric.hot strong { font-size: 108px; }
+  #reading th, #reading td { padding: 14px 22px; font-size: 34px; }
+  #reading td span { font-size: 45px; color: var(--dark); line-height: 1.1; }
+  #method .split { grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: 42px; }
+  #method .stack { gap: 22px; }
+  #method .stack h3 { margin-bottom: 0; }
+  .method-filter, .method-boundary { border-top: 2px solid var(--line); padding-top: 19px; }
+  .method-filter p, .method-boundary p { margin-top: 15px; }
+  .method-total { white-space: nowrap; padding-left: 12px; }
+  .method-total strong { font-size: 70px; line-height: 1; color: var(--teal); }
+  #method th, #method td { padding: 16px 18px; }
+  #method tbody tr:first-child { background: var(--back); }
+  #method td span { font-size: 37px; line-height: 1.15; }
+  #method .note { padding-block: 12px; }
+  #comparison td:first-of-type { padding-right: 25px; }
+
+  /* Printed card */
+  #utility .split { grid-template-columns: 958px minmax(0, 1fr); gap: 38px; }
+  #utility .paper-model { --zoom: 1.115; }
+  #utility .aside article { padding: 26px 0; }
+  #utility .aside article:first-child { padding-top: 0; }
+  .print-note { border-top: 2px solid var(--line); padding-top: 14px; }
+
+  /* Verification figures */
+  .verification { grid-template-rows: auto auto auto; row-gap: 23px; }
+  .verification-column { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+  .verification-scope { align-self: end; margin: 0; }
+  .test-result h3 { margin: 0; }
+  .test-result strong { color: var(--teal); font-size: 86px; line-height: 1.05; }
+  .test-result p { display: flex; align-items: baseline; gap: 22px; margin-top: 8px; }
+  .test-result code { font-size: 28px; color: var(--muted); }
+  .verification .metric { padding-block: 18px; }
+  .verification-detail .panel { padding-block: 20px; }
+  .data-version { margin-top: 15px; font-weight: 400; color: var(--muted); }
+
+  /* Shared evidence across delivery methods */
+  #challenge header { padding-bottom: 12px; }
+  .evidence-layout { display: grid; align-content: start; gap: 38px; }
+  .evidence-flow {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
+    gap: 102px;
+    align-items: stretch;
+  }
+  .evidence-start {
+    position: relative;
+    display: grid;
+    align-self: center;
+    gap: 18px;
+    background: var(--wash);
+    border-left: 6px solid var(--teal);
+    padding: 36px 38px;
+  }
+  .evidence-start::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 52px;
+    border-top: 3px solid var(--teal);
+  }
+  .evidence-start h3 { font-size: 57px; margin: 0; }
+  .shared-basis { border-top: 2px solid var(--line); padding-top: 18px; }
+  .evidence-branches { position: relative; display: grid; gap: 22px; grid-template-rows: 1fr 1fr; }
+  .evidence-branches::before {
+    content: "";
+    position: absolute;
+    top: calc(25% - 5.5px);
+    bottom: calc(25% - 5.5px);
+    left: -51px;
+    border-left: 3px solid var(--teal);
+  }
+  .evidence-branches article {
+    position: relative;
+    padding: 19px 25px;
+    background: var(--back);
+    border-left: 3px solid var(--teal);
+  }
+  .evidence-branches article::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    width: 54px;
+    border-top: 3px solid var(--teal);
+  }
+  .evidence-branches p { margin-bottom: 8px; }
+  .evidence-branches a { font-size: 28px; }
+  .evidence-examples { padding-top: 23px; border-top: 2px solid var(--line); }
+  .evidence-examples > div + div { border-left: 2px solid var(--line); padding-left: 26px; }
+
+  /* Reproduction and source material */
+  #continuation .split { grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr); gap: 40px; }
+  #continuation .body { gap: 22px; }
+  #continuation .body > .eyebrow { margin-top: 12px; font-size: 28px; }
+  .commands {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 30px;
+    row-gap: 5px;
+    border-block: 2px solid var(--line);
+    padding-block: 13px;
+    margin: 17px 0;
+    font-size: 33px;
+  }
+  .commands code { grid-column: 1; font-weight: 700; }
+  .commands span { color: var(--muted); }
+  .expansion { padding-top: 24px; border-top: 2px solid var(--line); }
+  .expansion p + p { margin-top: 18px; }
+  .source-layout .split { gap: 32px; }
+  .connection-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+  .connection-links a { justify-self: start; }
+  #sources code { color: var(--muted); font-weight: 400; }
+
   .speaker-notes {
     position: absolute;
     z-index: 3;
@@ -206,7 +414,6 @@
     border-radius: 14px;
     background: var(--dark);
     color: var(--paper);
-    box-shadow: 0 6px 24px #133b4940;
   }
   .speaker-notes h3 { color: var(--paper); margin-bottom: 7px; font-size: 28px; }
   @media screen {
@@ -226,291 +433,373 @@
 <main aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown P">
 <section class="slide" id="tour" aria-labelledby="title-tour">
   <header>
-    <p class="eyebrow">アーバンデータチャレンジ ・ DriedSandwich</p>
-    <h1 id="title-tour"><span class="accent">学区別</span> 歩行者・自転車事故カルテ</h1>
-    <p class="lead">学校名を選び、通学時間帯の事故を地図と印刷用カルテで確かめる。</p>
+    <p class="eyebrow">DriedSandwich</p>
+    <h1 id="title-tour">学区別 歩行者・自転車事故カルテ</h1>
+    <div class="intro">
+      <p class="purpose">通学路を点検する前に事故地点を共有する</p>
+      <p class="lead">高松市の学校・PTA向けに、地図・件数と確認事項を一枚にまとめる。</p>
+    </div>
   </header>
-  <div class="body stack">
-    <div class="split tour">
-      <figure class="stage hero" aria-label="学区選択前の実行サイトの画面と、印刷カルテへの道順">
-        <div class="crop overview-shot"><img src="../submission/screens/initial-1440.png" alt="小学校区と中学校区の切り替え、学校名の選択欄、高松市の学区境界図"></div>
-        <span class="pin choose" aria-hidden="true">①</span>
+  <div class="body split">
+    <figure class="screen-frame">
+      <div class="screen-citation">
+        <div class="crop screen-top"><img src="../submission/screens/card-1440.png" alt="新番丁小学校を選択した画面に学校名と印刷の操作が表示される"></div>
+        <div class="crop card-map"><img src="../submission/screens/card-1440.png" alt="新番丁小学校区の実画面。破線の学区境界の内側に事故地点が表示される"></div>
+        <span class="pin choose down" aria-hidden="true">①</span>
         <span class="pin locate" aria-hidden="true">②</span>
-        <div class="print-badge"><span class="pin print" aria-hidden="true">③</span><div class="paper-icon" aria-hidden="true"></div><span data-fact="headline_candidates.1.counted" data-format="paper">A4</span>縦<span data-fact="delivery.default_print_pages_a4">1</span>枚</div>
-      </figure>
-      <div class="aside">
-        <article><div class="tagline"><span class="step" aria-hidden="true">①</span><h3>学区を選ぶ</h3></div><p>高松市の小学校区<span data-fact="counts.area_count.es">50</span>・<br>中学校区<span data-fact="counts.area_count.jh">22</span>を収録。</p></article>
-        <article><div class="tagline"><span class="step" aria-hidden="true">②</span><h3><span data-fact="counts.default_filter.takamatsu_count">176</span>件の対象事故</h3></div><p><span data-fact="assumptions.conditions.years.from">2025</span>年発生。<br>祝日を除く平日の朝夕。</p></article>
-        <article><div class="tagline"><span class="step" aria-hidden="true">③</span><h3>カルテを印刷</h3></div><p>学校・PTAが通学路点検前に地図・件数・確認事項を持ち寄る。</p></article>
+        <span class="pin print down" aria-hidden="true">③</span>
       </div>
-    </div>
-    <p class="small">朝 <span data-fact="assumptions.conditions.time_bands.0.start">07:00</span>–<span data-fact="assumptions.conditions.time_bands.0.end">09:00</span> ／ 夕 <span data-fact="assumptions.conditions.time_bands.1.start">14:00</span>–<span data-fact="assumptions.conditions.time_bands.1.end">18:00</span>　　歩行者 <span data-fact="counts.default_filter.takamatsu_by_mode.ped">33</span>件 ／ 自転車 <span data-fact="counts.default_filter.takamatsu_by_mode.bicycle">142</span>件 ／ 駆動補助機付自転車 <span data-fact="counts.default_filter.takamatsu_by_mode.ebike">6</span>件<br>形態別は重複あり。画像は学区選択前の画面。</p>
-  </div>
-  <footer><a href="https://driedsandwich.github.io/school-area-crash-cards/">実行サイト　https://driedsandwich.github.io/school-area-crash-cards/</a><a href="#sources">画面・集計の出典</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>最初に学区を選ぶ画面を示し、個別の地図から印刷用カルテへ進む流れを伝えます。右の件数は高松市全体で条件に当てはまる事故です。</p></aside>
-</section>
-
-<section class="slide" id="map" aria-labelledby="title-map">
-  <header>
-    <p class="eyebrow">学区の地図</p>
-    <h2 id="title-map">新番丁小学校区の確定<span data-fact="counts.example.count">15</span>件を読む</h2>
-    <p class="lead">選んだ学区は破線、事故地点は濃い点。近い点は地図上で重なることがある。</p>
-  </header>
-  <div class="body split">
-    <div class="stack">
-      <figure class="screen-frame">
-        <div class="crop screen-top"><img src="../submission/screens/card-1440.png" alt="新番丁小学校を選択した画面。集計条件を変更、印刷するの操作がある"></div>
-        <div class="crop card-map"><img src="../submission/screens/card-1440.png" alt="新番丁小学校区の境界と事故地点。現地照合に使う事故地点図"></div>
-        <figcaption>実画面の「学校名を選択」「集計条件を変更」と事故地点図</figcaption>
-      </figure>
-      <p class="note">「事故の日時と根拠ID」で地図の点と記録を照合できる。</p>
-    </div>
-    <div class="aside">
-      <article><h3>朝夕の件数</h3><p class="bands">朝 <span><span data-fact="counts.example.by_time_band.0.count">7</span>件</span>　夕 <span><span data-fact="counts.example.by_time_band.1.count">8</span>件</span></p></article>
-      <article><h3>形態別の件数</h3><p>歩行者 <span data-fact="counts.example.by_mode.ped">8</span>件<br>自転車 <span data-fact="counts.example.by_mode.bicycle">10</span>件<br>駆動補助機付自転車 <span data-fact="counts.example.by_mode.ebike">2</span>件</p><p class="small">形態別は重複あり。</p></article>
-      <article><h3>地図で見えるもの</h3><p>学区境界と事故地点。現地の場所は道路地図などと照合する。</p></article>
-    </div>
-  </div>
-  <footer><p>画面引用「新番丁小学校」／ 件数 <a href="../submission/facts.json">submission/facts.json</a></p><a href="#sources">データ出典</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>新番丁小学校を選んだ状態で、学区の破線と事故地点の点を見てください。点が重なることがあるので、件数は集計欄、個別の事故は根拠IDで確認します。</p></aside>
-</section>
-
-<section class="slide" id="print" aria-labelledby="title-print">
-  <header>
-    <p class="eyebrow">印刷カルテ</p>
-    <h2 id="title-print">地図と確認欄を<span data-fact="headline_candidates.1.counted" data-format="paper">A4</span>縦<span data-fact="delivery.default_print_pages_a4">1</span>頁で持ち寄る</h2>
-    <p class="lead">既定条件での印刷検査結果。誌面の読み順は、カルテ画面の引用で示す。</p>
-  </header>
-  <div class="body split">
-    <figure class="stage" style="padding: 16px 0 10px">
-      <div class="paper-model">
-        <div class="crop print-card"><img src="../submission/screens/card-1440.png" alt="新番丁小学校と既定の集計条件" data-image-facts="2025=assumptions.conditions.years.from 07:00=assumptions.conditions.time_bands.0.start 09:00=assumptions.conditions.time_bands.0.end 14:00=assumptions.conditions.time_bands.1.start 18:00=assumptions.conditions.time_bands.1.end 2023=scope.boundary_sources.0.version"></div>
-        <div class="crop card-map paper-map"><img src="../submission/screens/card-1440.png" alt="学区の事故地点図"></div>
-        <div class="print-row">学区への割当が確定　<span data-fact="counts.example.count">15</span>件</div>
-        <div class="crop inspection-shot"><img src="../submission/screens/card-1440.png" alt="現地確認欄。見通しと横断を待つ場所の確認項目"></div>
-        <p class="small">出典と集計の範囲はカルテ下部に掲載。</p>
-      </div>
-      <figcaption style="text-align: center">カルテの構成 ／ 新番丁小学校の画面から引用</figcaption>
+      <figcaption>実画面 ／ 新番丁小学校区の事故地点図</figcaption>
     </figure>
     <div class="aside">
-      <article><h3>学区名と集計条件</h3><p>上段で対象の学区、発生年、曜日、時間帯と形態を確認。</p></article>
-      <article><h3>地図と確定件数</h3><p>点の分布を共有し、現地で照合したい範囲を話し合う。</p></article>
-      <article><h3>現地確認とメモ</h3><p>「現地確認」の「見通しを確保できているか」「横断を待つ場所があるか」に沿って議論し、メモと一緒に印刷する。</p></article>
+      <article>
+        <div class="tagline"><span class="step" aria-hidden="true">①</span><h3>学校名を選ぶ</h3></div>
+        <p>新番丁小学校</p>
+      </article>
+      <article>
+        <div class="tagline"><span class="step" aria-hidden="true">②</span><h3>事故地点を見る</h3></div>
+        <div class="tour-count"><strong data-fact="counts.example.count">15</strong>件</div>
+        <p>学区内と判定した事故</p>
+        <p><span class="keep"><span data-fact="assumptions.conditions.years.from">2025</span>年の平日朝夕</span><span class="keep">（祝日を除く）。</span><br>歩行者・自転車などが関わった<span class="keep">全年齢の人身事故</span><span class="keep">（<span data-page="sources">11</span>頁）。</span></p>
+      </article>
+      <article>
+        <div class="tagline"><span class="step" aria-hidden="true">③</span><h3>カルテを印刷する</h3></div>
+        <div class="tour-print">
+          <p>会合用の資料。<br>この例は<span class="keep"><span data-fact="headline_candidates.1.counted" data-format="paper">A4</span>縦<span data-fact="delivery.default_print_pages_a4">1</span>枚で印刷。</span></p>
+          <div class="paper-icon" aria-hidden="true"></div>
+        </div>
+      </article>
     </div>
   </div>
-  <footer><p>画面引用「現地確認」／ 印刷条件 <a href="../README.md">README</a> ／ 検査 <a href="../submission/screens/check.json">submission/screens/check.json</a></p><a href="#sources">出典</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>カルテの上段で条件をそろえ、中央の地図と集計を確認します。見通しや横断待ちの場所について会合で出た内容を、確認欄とメモに残します。</p></aside>
+  <footer><a href="https://driedsandwich.github.io/school-area-crash-cards/">実行サイトを開く</a><p>出典 <a href="#sources">データと検査記録</a></p></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>学校が資料を準備する場面から説明します。ここで示している件数は作品の既定条件で集計した全年齢の人身事故です。</p></aside>
 </section>
 
-<section class="slide" id="scope" aria-labelledby="title-scope">
+<section class="slide" id="problem" aria-labelledby="title-problem">
   <header>
-    <p class="eyebrow">集計範囲</p>
-    <h2 id="title-scope">高松市の対象<span data-fact="counts.default_filter.takamatsu_count">176</span>件を取り出す</h2>
-    <p class="lead">本票から地域と発生年を絞り、通学時間帯に該当する事故を数える。</p>
+    <p class="eyebrow">高松市の通学路点検</p>
+    <h2 id="title-problem">市の定期合同点検は小学校区ごとに<span data-source="takamatsu-inspection-cycle">10</span>年に一度が目安</h2>
+    <p class="lead">通学路点検に向けて、確かめる場所を学校・保護者・地域で話し合う準備を支える。</p>
   </header>
-  <div class="body split" style="grid-template-columns: 1.45fr 1fr">
-    <div class="stack">
-      <figure class="screen-frame">
-        <div class="crop card-map compact-map"><img src="../submission/screens/card-1440.png" alt="高松市で学区ごとに地点を確認できる画面"></div>
-        <figcaption>画面は新番丁小学校の地図。下の件数はファイルと高松市全体の集計。</figcaption>
-      </figure>
-      <div class="metrics">
-        <div class="metric"><p>香川県の本票</p><strong data-fact="counts.kagawa_rows">2,649</strong> 行</div>
-        <div class="metric"><p>高松市の本票</p><strong data-fact="counts.takamatsu_rows">1,432</strong> 行</div>
-        <div class="metric hot"><p>高松市の対象</p><strong data-fact="counts.default_filter.takamatsu_count">176</strong> 件</div>
-      </div>
-      <p class="note bands">朝 <span><span data-fact="counts.default_filter.takamatsu_by_time_band.0.count">92</span>件</span> ／ 夕 <span><span data-fact="counts.default_filter.takamatsu_by_time_band.1.count">84</span>件</span></p>
+  <div class="body stack">
+    <div class="split">
+      <article class="panel inspection-example">
+        <h3>市の定期合同点検</h3>
+        <p><span data-source="takamatsu-inspection-year">2025</span>年度の新番丁小学校区</p>
+        <div class="inspection-count">
+          <span class="keep"><strong data-source="takamatsu-inspection-places">9</strong>箇所</span>
+          <p>市の結果表に掲載された点検箇所</p>
+        </div>
+        <div class="inspection-report">
+          <p>錦町の交差点での報告</p>
+          <blockquote>「周りが住宅に囲まれており、<span class="keep">見通しも悪い。」</span></blockquote>
+        </div>
+        <p class="small"><a href="https://www.city.takamatsu.kagawa.jp/kurashi/kurashi/koutsu/anzen/koutsu/taisaku.files/tenken07.pdf#page=1">高松市「令和<span data-source="takamatsu-inspection-era">7</span>年度定期点検結果」</a></p>
+      </article>
+      <article class="inspection-policy">
+        <h3>複数の立場で場所を共有する</h3>
+        <p>市のプログラムは「教職員、保護者、自治会等が参加し、<span class="keep">合同点検</span>を実施します。」<span class="keep">と定める。</span></p>
+        <p>事務局は点検結果や対策を小学校ごとの「対策箇所図」などで<span class="keep">関係者に共有する。</span></p>
+        <p class="small"><a href="https://www.city.takamatsu.kagawa.jp/kurashi/kurashi/koutsu/anzen/koutsu/taisaku.files/program.pdf#page=3">高松市通学路交通安全プログラム</a></p>
+      </article>
     </div>
-    <div class="aside">
-      <article><h3>本票と発生年</h3><p>警察庁の<span data-fact="scope.file_years.0">2025</span>年本票には他年分もある。高松市で<span data-fact="assumptions.conditions.years.from">2025</span>年に発生したのは<span data-fact="counts.takamatsu_rows_by_occurrence_year.2025">1,389</span>件。</p></article>
-      <article><h3>曜日・時刻・形態</h3><p>祝日を除く平日。日本時間の朝<span data-fact="assumptions.conditions.time_bands.0.start">07:00</span>–<span data-fact="assumptions.conditions.time_bands.0.end">09:00</span>、夕<span data-fact="assumptions.conditions.time_bands.1.start">14:00</span>–<span data-fact="assumptions.conditions.time_bands.1.end">18:00</span>（開始時刻から終了時刻の直前まで）。当事者A・Bのいずれかが対象形態。</p></article>
-      <article><h3>地点と学区境界</h3><p>市全体の対象件数は、学区への割当判定に先立って数える。</p></article>
-    </div>
+    <div class="note"><strong>作品が支える場面</strong><p>学校・PTAは小・中学校区のカルテで、事故地点を気になる場所や通学経路と見比べて候補を出す。<br>小学校区の定期・臨時の合同点検に向けた会合などで使う。</p></div>
   </div>
-  <footer><p>警察庁「交通事故統計情報のオープンデータ」／ 発生年・抽出条件 <a href="../submission/facts.json">submission/facts.json</a></p><a href="#assignment">割当方法へ</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>地域で絞った本票の行数と、事故の発生年・曜日・時刻・形態で絞った件数を順に示します。終了時刻ちょうどの事故は時間帯の範囲外で、形態別には重複があります。</p></aside>
+  <footer><p>調査範囲は高松市。掲載箇所は市が現地で点検した場所。</p><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/deck/SOURCES.md#problem-sources">原文と掲載箇所数の根拠</a></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>市のプログラムは、定期の合同点検を一つの小学校区につき十年に一回程度と定めています。会合前に事故地点を備える使い方は作品が想定する場面です。</p></aside>
 </section>
 
-<section class="slide" id="reproduce" aria-labelledby="title-reproduce">
+<section class="slide" id="use" aria-labelledby="title-use">
   <header>
-    <p class="eyebrow">再現と再利用</p>
-    <h2 id="title-reproduce">実行サイトの件数を API でたどる</h2>
-    <p class="lead">「API仕様」「AI向け案内」は画面下部にあり、条件と出典を伴う取得先を示す。</p>
+    <p class="eyebrow">画面の使い方</p>
+    <h2 id="title-use">学校名を選ぶと地図と点検カルテが開く</h2>
+    <p class="lead">小学校区と中学校区を切り替え、事故地点を見てメモごと印刷する。</p>
+  </header>
+  <div class="body split tour">
+    <figure class="stage hero" aria-label="学区選択前の実行画面と印刷の手順">
+      <div class="crop overview-controls"><img src="../submission/screens/initial-1440.png" alt="小学校区と中学校区の切替と学校名の選択欄"></div>
+      <div class="crop overview-heading"><img src="../submission/screens/initial-1440.png" alt="高松市の小学校区と学区境界線の凡例"></div>
+      <div class="crop overview-map"><img src="../submission/screens/initial-1440.png" alt="高松市の学区境界図"></div>
+      <span class="pin choose" aria-hidden="true">①</span>
+      <span class="pin locate" aria-hidden="true">②</span>
+      <div class="print-badge"><span class="pin print" aria-hidden="true">③</span><div class="paper-icon" aria-hidden="true"></div>印刷する</div>
+    </figure>
+    <div class="aside">
+      <article><div class="tagline"><span class="step" aria-hidden="true">①</span><h3>学校名を選ぶ</h3></div><p>小学校区と中学校区から、点検する学区を開く。</p></article>
+      <article><div class="tagline"><span class="step" aria-hidden="true">②</span><h3>学区の地図を見る</h3></div><p>事故地点が点で出る。<span class="keep">「集計条件を変更」で</span>時間帯や当事者の種類を選べる。</p></article>
+      <article><div class="tagline"><span class="step" aria-hidden="true">③</span><h3>確認事項を残す</h3></div><p><span class="keep">「現地確認」に</span><span class="keep">チェックし、</span><span class="keep">メモを添えて</span><span class="keep">「印刷する」を押す。</span></p></article>
+    </div>
+  </div>
+  <footer><p>画面引用 学区選択前の実行画面</p><a href="https://driedsandwich.github.io/school-area-crash-cards/">実行サイトを開く</a></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>印刷する場合は用紙は縦・拡大縮小なしを選び、ブラウザーのヘッダーとフッターを外します。</p></aside>
+</section>
+
+<section class="slide" id="reading" aria-labelledby="title-reading">
+  <header>
+    <p class="eyebrow">結果の読み方</p>
+    <h2 id="title-reading">地図の点と朝夕の件数から点検候補を考える</h2>
+    <p class="lead">新番丁小学校区の平日朝夕について、どの時間帯に何件あり、点がどこに分布しているかを見る。</p>
   </header>
   <div class="body split">
     <div class="stack">
-      <figure class="screen-frame">
-        <div class="crop footer-shot"><img src="../submission/screens/initial-1440.png" alt="実行サイト下部のデータ・出典、API仕様、AI向け案内のリンク" data-image-facts="50=counts.area_count.es 22=counts.area_count.jh 2023=scope.boundary_sources.0.version"></div>
-        <p class="callout">同じ数を API で</p>
-        <figcaption>実行サイトのページ下部</figcaption>
-      </figure>
-      <div class="facts-row">
-        <div class="metric hot"><p>静的 API</p><strong data-fact="delivery.api_files">76</strong> ファイル</div>
-        <div class="metric"><p>既定条件のカルテ</p><strong data-fact="delivery.card_files">72</strong> ファイル</div>
+      <h3>学区内と判定した事故</h3>
+      <div class="metrics">
+        <div class="metric hot"><p>合計</p><strong data-fact="counts.example.count">15</strong>件</div>
+        <div class="metric"><p>朝</p><strong data-fact="counts.example.by_time_band.0.count">7</strong>件</div>
+        <div class="metric"><p>夕</p><strong data-fact="counts.example.by_time_band.1.count">8</strong>件</div>
       </div>
-      <p class="note">ローカル MCP の <code>list_areas</code>、<code>area_card</code>、<code>compare_areas</code> で学区一覧・カルテ・同条件の比較を取得できる。</p>
-    </div>
-    <div class="aside">
-      <article><h3>集計を取り直す</h3><p>原本のハッシュを照合し、抽出・座標変換・学区照合から静的 API を再生成。</p><p class="small"><code>npm run prepare:data</code><br><code>npm run build</code><br><code>npm test</code></p></article>
-      <article><h3>新番丁小学校で照合</h3><p class="small"><a href="https://driedsandwich.github.io/school-area-crash-cards/api/v1/index.json">API 目次</a>の <code>cards[area_id]</code> で <code data-fact="counts.example.area_id">es:37201:B137220100014</code> を引く。<a href="https://driedsandwich.github.io/school-area-crash-cards/api/v1/cards/es:37201:B137220100014.json">カルテの JSON</a> の <code>summary.count</code> は<span data-fact="counts.example.count">15</span>。<code>conditions</code> と <code>data_version</code> も確認する。</p></article>
-      <article><h3><span data-fact="tests.passed">80</span>試験を通過</h3><p class="small">計算、実データ、プロジェクト、MCP を検査。</p></article>
-    </div>
-  </div>
-  <footer><p>画面引用「API仕様」「AI向け案内」／ 再現手順 <a href="../README.md">README</a></p><a href="#sources">API・MCP の入口</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>実行サイトの下部にはAPI仕様とAI向け案内があります。目次から新番丁小学校のカルテを引くと、件数と一緒に条件やデータ版をたどれます。</p></aside>
-</section>
-
-<section class="slide" id="assignment" aria-labelledby="title-assignment">
-  <header>
-    <p class="eyebrow">学区への割当</p>
-    <h2 id="title-assignment">単一の学区の内部にある事故を確定</h2>
-    <p class="lead">高松市の対象<span data-fact="counts.default_filter.takamatsu_count">176</span>件を、小学校区と中学校区で別々に照合する。</p>
-  </header>
-  <div class="body split half">
-    <div class="stack">
-      <table aria-label="高松市入力の学区種別による割当結果">
-        <thead><tr><th>高松市の判定</th><th class="right">小学校区</th><th class="right">中学校区</th></tr></thead>
+      <table aria-label="新番丁小学校区の形態別件数">
+        <thead><tr><th scope="col">形態（当事者の種類）</th><th scope="col" class="right">件数</th></tr></thead>
         <tbody>
-          <tr><th scope="row">確定</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.assigned">173</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.assigned">164</span>件</td></tr>
-          <tr><th scope="row">境界</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.boundary">3</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.boundary">2</span>件</td></tr>
-          <tr><th scope="row">複数学区</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.multiple">0</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.multiple">10</span>件</td></tr>
-          <tr><th scope="row">学区の外</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.unassigned">0</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.unassigned">0</span>件</td></tr>
-          <tr><th scope="row">座標による判定保留</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.no_coordinate">0</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.no_coordinate">0</span>件</td></tr>
+          <tr><th scope="row">歩行者</th><td class="right"><span data-fact="counts.example.by_mode.ped">8</span>件</td></tr>
+          <tr><th scope="row">自転車</th><td class="right"><span data-fact="counts.example.by_mode.bicycle">10</span>件</td></tr>
+          <tr><th scope="row">駆動補助機付自転車</th><td class="right"><span data-fact="counts.example.by_mode.ebike">2</span>件</td></tr>
         </tbody>
       </table>
-      <p class="note">境界線から<span data-fact="assumptions.method.boundary_meters">1</span>m以内を境界として扱う。本票と学区境界は、原データの経緯度を重ねて照合する。</p>
+      <p class="small">複数の形態が関わる事故は内訳で重複し、合計では一度だけ数える。</p>
     </div>
-    <div class="stack">
-      <div class="panel"><h3>県全体を照合した結果</h3><p>香川県の対象<span data-fact="counts.default_filter.kagawa_count">293</span>件を高松市の学区境界に照合すると、学区の外となる事故は、小・中ともに<span data-fact="counts.default_filter.kagawa_assignment_by_kind.es.unassigned" data-also="counts.default_filter.kagawa_assignment_by_kind.jh.unassigned">117</span>件。</p></div>
-      <div class="panel"><h3>学区境界の基準年度</h3><p>学区は<span data-fact="scope.boundary_sources.0.version" data-also="scope.boundary_sources.1.version">2023</span>年度の国土数値情報を使用。小学校区と中学校区の件数は、学区種別ごとに読む。</p></div>
+    <div class="aside">
+      <article><h3>破線が選んだ学区を示す</h3><p>濃い点は事故地点。近い点は重なることがあるため、<span class="keep">件数は集計欄で読む。</span></p></article>
+      <article><h3>個々の点を確かめる</h3><p>「事故の日時と根拠ID」を開く。事故根拠IDは事故記録を特定する番号で、行を選ぶと地図の点が強調される。</p></article>
+      <article><h3>通学路の地図と見比べる</h3><p>手元の通学路の地図と見比べ、経路上やその近くを<span class="keep">候補にする。</span></p></article>
     </div>
   </div>
-  <footer><p>高松市 <a href="../packages/crash-core/test/integration/city-report.json">city-report.json</a> ／ 香川県 <a href="../packages/crash-core/test/integration/full-report.json">full-report.json</a></p><a href="#sources">学区境界の出典</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>境界や複数学区などの判定は、確定件数と分けて残します。県全体を入力した場合と高松市を入力した場合で、学区の外となる件数をそれぞれ示します。</p></aside>
+  <footer><a href="#tour">新番丁小学校区の地図</a><p>出典 <a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/submission/facts.json">新番丁小学校区の集計記録</a></p></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>朝夕は通行する人数の情報を含まない件数です。点検の候補を出す材料として扱います。</p></aside>
+</section>
+
+<section class="slide" id="method" aria-labelledby="title-method">
+  <header>
+    <p class="eyebrow">方法とデータ</p>
+    <h2 id="title-method">事故地点を学区境界と照合して割当を確定する</h2>
+    <p class="lead">制作者が高松市の事故地点を国土交通省の小・中学校区と照合した。</p>
+  </header>
+  <div class="body split">
+    <div class="stack">
+      <article class="method-filter">
+        <h3>全年齢の事故を条件で絞る</h3>
+        <p>警察庁が公開する事故ごとの記録（本票）の<span class="keep"><span data-fact="scope.file_years.0" data-also="assumptions.conditions.years.from">2025</span>年版から、</span>同年の平日（祝日を除く）に歩行者・自転車・<span class="keep">駆動補助機付自転車</span>が関わる事故を選ぶ。</p>
+        <p class="bands"><span>朝 <span data-fact="assumptions.conditions.time_bands.0.start">07:00</span>–<span data-fact="assumptions.conditions.time_bands.0.end">09:00</span></span><span>夕 <span data-fact="assumptions.conditions.time_bands.1.start">14:00</span>–<span data-fact="assumptions.conditions.time_bands.1.end">18:00</span></span></p>
+        <p class="small">開始時刻を含み、終了時刻の直前までを集計。</p>
+      </article>
+      <article class="method-boundary">
+        <h3>小・中学校区に別々に照合</h3>
+        <p>境界線から約<span data-fact="assumptions.method.boundary_meters">1</span>m以内は「境界付近」として保留する。残りのうち一つの学区に入る事故はカルテの地図と件数に反映し、保留分は市全体で別集計する（<span data-page="sources">11</span>頁）。</p>
+      </article>
+    </div>
+    <div class="stack">
+      <h3>高松市全体の対象 <span class="method-total"><strong data-fact="counts.default_filter.takamatsu_count">176</strong>件</span></h3>
+      <table aria-label="高松市の学区種別ごとの割当結果">
+        <thead><tr><th scope="col">分け方</th><th scope="col" class="right">小学校区</th><th scope="col" class="right">中学校区</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">確定</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.assigned">173</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.assigned">164</span>件</td></tr>
+          <tr><th scope="row">境界付近</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.boundary">3</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.boundary">2</span>件</td></tr>
+          <tr><th scope="row">学区が重なる場所</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.multiple">0</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.multiple">10</span>件</td></tr>
+          <tr><th scope="row">学区の外</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.unassigned">0</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.unassigned">0</span>件</td></tr>
+          <tr><th scope="row">座標なし</th><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.es.no_coordinate">0</span>件</td><td class="right"><span data-fact="counts.default_filter.takamatsu_assignment_by_kind.jh.no_coordinate">0</span>件</td></tr>
+        </tbody>
+      </table>
+      <p class="note">中学校区は元データの範囲が重なる（<span data-page="sources">11</span>頁）。</p>
+    </div>
+  </div>
+  <footer><p><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/README.md#計算の条件と範囲">照合の条件</a> ／ <a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/submission/facts.json">市全体の集計記録</a></p><a href="#sources">元データと補足</a></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>確定は、境界付近を除き一つの学区の内側に入った事故です。</p></aside>
+</section>
+
+<section class="slide" id="comparison" aria-labelledby="title-comparison">
+  <header>
+    <p class="eyebrow">先行例との比較</p>
+    <h2 id="title-comparison">事故地図を学校とPTAの会合準備につなげる</h2>
+    <p class="lead">発生年・曜日・時間帯・形態をそろえて学区の件数を比べ、現地確認欄とメモ付きの印刷カルテにまとめる。</p>
+  </header>
+  <div class="body stack">
+    <table class="comparison" aria-label="先行例の公開説明との比較">
+      <thead><tr><th scope="col">名</th><th scope="col">公開の説明で確かめた機能</th><th scope="col">この作品でできること</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="https://www.city.takamatsu.kagawa.jp/smph/kurashi/kurashi/koutsu/anzen/koutsu/shiryo.html">香川県警 犯罪・不審者・<br>交通事故マップ</a></th><td>県内の過去の事故を地図で検索・閲覧。</td><td>学校名で開き、<strong class="keep">地図と確認欄をまとめて印刷。</strong></td></tr>
+        <tr><th scope="row"><a href="https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/anzen/kodomo_tsugakuro.html">横浜市<br>こども・安全安心マップ</a></th><td>小中学生が関わる人身事故と<span class="keep">小・中学校区</span>を地図に表示。</td><td>全年齢を集計し、<strong>学区を確定できない件数</strong>も<span class="keep">理由別に示す。</span></td></tr>
+        <tr><th scope="row"><a href="https://www.esrij.com/articles/case-studies/106738/">三重県警<br>交通事故状況公開システム</a></th><td>小学生の保護者を想定したスマホ地図、条件検索、データ出力（<span data-source="mie-case-year">2018</span>年掲載）。</td><td>学区の地図に見通しや横断待ちの<span class="keep"><strong>確認欄とメモ</strong>を添える。</span></td></tr>
+        <tr><th scope="row"><a href="https://www.ttri.or.jp/reserch/">豊田都市交通研究所<br>豊田市交通事故データ調査</a></th><td><span data-source="toyota-school-areas">75</span>小学校区の事故地図と、<span class="keep">事故データベースを作成。</span></td><td>学区別の件数と事故根拠IDを<span class="keep">配布データ（<strong>静的JSON</strong>）</span>とAIから集計を呼ぶ窓口（<strong>MCP</strong>）でも確認できる。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <footer><p>出典 各行の公開説明</p><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/deck/SOURCES.md#comparison-sources">引用と閲覧記録</a></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>検索、学区の重ね合わせ、データ出力、学区別地図はいずれも先行例で確認しました。本作の訴求点は会合に合わせた使い方と、集計の根拠まで渡す組み合わせです。</p></aside>
 </section>
 
 <section class="slide" id="utility" aria-labelledby="title-utility">
   <header>
     <p class="eyebrow">実用度</p>
-    <h2 id="title-utility">学校・PTAが点検前の会合で使う</h2>
-    <p class="lead">地図と件数を共有し、当日に確認する場所と観点を持ち寄る。</p>
+    <h2 id="title-utility">事故地点を見ながら当日の確認事項を決める</h2>
+    <p class="lead">学校・PTAの会合を想定し、新番丁小学校区のカルテを使う。</p>
   </header>
-  <div class="body stack">
-    <div class="workflow">
-      <article><p class="eyebrow">会合の前</p><h3>学区の事故を把握</h3><p>学校名と条件をそろえる。新番丁小学校区の確定<span data-fact="counts.example.count">15</span>件は朝<span data-fact="counts.example.by_time_band.0.count">7</span>件・夕<span data-fact="counts.example.by_time_band.1.count">8</span>件。</p></article>
-      <article><p class="eyebrow">会合中</p><h3>現地の場所を照合</h3><p>学区境界と事故地点を見て、別の道路地図や通学経路の資料で照合する。</p></article>
-      <article><p class="eyebrow">点検へ</p><h3>確認事項を持ち出す</h3><p>「見通し」と「横断を待つ場所」を確認欄に残す。メモと一緒に印刷して持参する。</p></article>
-    </div>
-    <div class="split half">
-      <div class="panel"><h3>会合で確認すること</h3><p>地図で点が近い範囲を話し合い、現地の候補を道路地図で照合する。候補と確認観点を<a href="#print">カルテのメモ欄</a>に書き、当日に共有する。</p></div>
-      <div class="panel"><h3>件数で分かる範囲</h3><p>通学時間帯の全年齢の事故を発生場所で集計。点の分布と朝夕の件数を会合で共有する。</p></div>
+  <div class="body split">
+    <figure class="stage print-stage">
+      <div class="paper-model">
+        <div class="crop print-card"><img src="../submission/screens/card-1440.png" alt="新番丁小学校の学区名と既定の集計条件" data-image-facts="2025=assumptions.conditions.years.from 07:00=assumptions.conditions.time_bands.0.start 09:00=assumptions.conditions.time_bands.0.end 14:00=assumptions.conditions.time_bands.1.start 18:00=assumptions.conditions.time_bands.1.end"></div>
+        <div class="crop print-map-heading"><img src="../submission/screens/card-1440.png" alt="事故の発生地点と学区境界の収録年度" data-image-facts="2023=scope.boundary_sources.0.version"></div>
+        <div class="crop card-map"><img src="../submission/screens/card-1440.png" alt="新番丁小学校区の事故地点図"></div>
+        <div class="print-row">学区内の事故　<span data-fact="counts.example.count">15</span>件</div>
+        <div class="crop inspection-shot"><img src="../submission/screens/card-1440.png" alt="現地確認欄に見通しと横断待ちの確認項目がある"></div>
+      </div>
+      <figcaption>新番丁小学校の実画面から引用 ／ 学区の年度は<span data-page="sources">11</span>頁</figcaption>
+    </figure>
+    <div class="aside">
+      <article><h3>会合前に条件をそろえる</h3><p>学区の形と事故地点を示す地図を、集計条件と一緒に持ち寄る。</p></article>
+      <article><h3>会合で候補を絞る</h3><p>事故地点を手元の通学路の地図と見比べ、経路上やその近くを<span class="keep">候補にする。</span></p></article>
+      <article><h3>確認事項を当日に持参する</h3><p>候補と、点がなくても気になる場所をメモする。現地では見通しや<span class="keep">横断を待つ場所</span>を確かめる。</p></article>
+      <p class="small print-note">印刷時はチェック・メモ・出典も一緒に載る。</p>
     </div>
   </div>
-  <footer><p>用途 <a href="../README.md">README</a> ／ 学区例と集計条件 <a href="../submission/facts.json">submission/facts.json</a></p><a href="#print">カルテの読み方</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>学校・PTAの会合を想定し、地図上で点の集まる範囲を共有してから道路地図で場所を照合します。点検で確かめたい見通しや横断待ちの場所をメモにまとめます。</p></aside>
+  <footer><p>画面と<a href="https://driedsandwich.github.io/school-area-crash-cards/api/v1/cards/es:37201:B137220100014.json">配布データ</a></p><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/README.md#ブラウザーで使う">印刷操作と用紙設定</a></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>近くにある事故地点を手がかりに、現地で見る候補を考える例です。</p></aside>
 </section>
 
 <section class="slide" id="completeness" aria-labelledby="title-completeness">
   <header>
     <p class="eyebrow">完成度</p>
-    <h2 id="title-completeness">配布範囲と動作確認</h2>
-    <p class="lead">画面、印刷、静的 API、ローカル MCP の動作を、対応する記録から確認できる。</p>
+    <h2 id="title-completeness">配布したカルテの表示・印刷・集計を検査した</h2>
+    <p class="lead">カルテ・目次・学区一覧・事故一覧・確定件数順の学区表を配布。画面・印刷・配布口（API）を検査した。</p>
   </header>
-  <div class="body split half">
-    <div class="stack">
-      <h3>既定条件のカルテ</h3>
+  <div class="body split half verification">
+    <div class="verification-column">
+      <h3 class="verification-scope">高松市の収録学区</h3>
       <div class="facts-row">
-        <div class="metric"><p>高松市の小学校区</p><strong data-fact="counts.area_count.es">50</strong></div>
-        <div class="metric"><p>高松市の中学校区</p><strong data-fact="counts.area_count.jh">22</strong></div>
+        <div class="metric"><p>小学校区</p><strong data-fact="counts.area_count.es">50</strong></div>
+        <div class="metric"><p>中学校区</p><strong data-fact="counts.area_count.jh">22</strong></div>
       </div>
-      <p class="note">画面幅<span data-fact="delivery.overflow_390_px" data-format="width-key">390</span>pxで横はみ出し<span data-fact="delivery.overflow_390_px">0</span>。既定条件の<span data-fact="headline_candidates.1.counted" data-format="paper">A4</span>印刷は<span data-fact="delivery.default_print_pages_a4">1</span>頁。</p>
-      <div class="panel"><h3>新番丁小学校で照合</h3><p>既定条件で、画面の確定<span data-fact="counts.example.count">15</span>件と事故根拠 ID を静的 API と照合。MCP の応答も静的 API と一致。</p><p class="links small"><a href="../submission/screens/check.json">ブラウザー検査記録</a><a href="../test/mcp.test.mjs">MCP の一致試験</a></p></div>
+      <div class="stack verification-detail">
+        <p class="note">ブラウザー（Chromium）の検査で、画面幅<span data-fact="delivery.overflow_390_px" data-format="width-key">390</span>pxの<span class="keep">横はみ出しは<span data-fact="delivery.overflow_390_px">0</span>。</span>新番丁小の<span data-fact="headline_candidates.1.counted" data-format="paper">A4</span>縦印刷は<span data-fact="delivery.default_print_pages_a4">1</span>頁。</p>
+        <p class="small data-version">データ版 ／ 使用した原本の目印（照合方法は<span data-page="sources">11</span>頁）<br><code data-fact="data_version.id">takamatsu-aad9afb4e6f9-1ce5d823b5e7-142290698ccb</code></p>
+      </div>
     </div>
-    <div class="stack">
-      <h3><code>npm test</code>　<span data-fact="tests.files">4</span>ファイル・<span data-fact="tests.passed">80</span>試験通過</h3>
-      <table aria-label="試験内訳">
-        <thead><tr><th>試験対象</th><th class="right">通過</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">計算</th><td class="right" data-fact="evidence.tests_by_file.2.passed">58</td></tr>
-          <tr><th scope="row">実データ</th><td class="right" data-fact="evidence.tests_by_file.3.passed">9</td></tr>
-          <tr><th scope="row">プロジェクト</th><td class="right" data-fact="evidence.tests_by_file.1.passed">8</td></tr>
-          <tr><th scope="row">MCP</th><td class="right" data-fact="evidence.tests_by_file.0.passed">5</td></tr>
-        </tbody>
-      </table>
-      <p class="note">全試験と型検査が通過。</p>
-      <p class="small">データ版<br><code data-fact="data_version.id">takamatsu-aad9afb4e6f9-1ce5d823b5e7-142290698ccb</code></p>
+    <div class="verification-column">
+      <div class="test-result">
+        <h3>試験用<span data-fact="tests.files">4</span>ファイルで<span class="keep"><strong data-fact="tests.passed">80</strong>件通過</span></h3>
+        <p><code style="white-space:nowrap">npm test</code><span>座標変換・学区別集計・配布データとの一致を検査。別途型検査も通過。</span></p>
+      </div>
+      <div class="facts-row">
+        <div class="metric"><p>既定条件のカルテ</p><strong data-fact="delivery.card_files">72</strong>ファイル</div>
+        <div class="metric"><p>APIの合計</p><strong data-fact="delivery.api_files">76</strong>ファイル</div>
+      </div>
+        <article class="panel">
+          <h3>新番丁小学校の既定条件</h3>
+          <p>画面の<span data-fact="counts.example.count">15</span>件と事故根拠IDをAPIと照合。MCPの応答も一致した。</p>
+          <p class="small"><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/submission/screens/check.json">ブラウザー検査記録</a> ／ <a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/test/mcp.test.mjs">MCPの一致試験</a></p>
+        </article>
     </div>
   </div>
-  <footer><p><a href="../submission/facts.json">試験・配布の記録</a> ／ <a href="../submission/screens/check.json">画面と印刷の検査記録</a> ／ <a href="../data/manifests/source-manifest.json">原本の台帳</a></p><a href="#reproduce">再現手順</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>台帳のデータ版と試験対象を確認し、新番丁小学校の既定条件を具体例にします。ブラウザーと静的API、MCPと静的APIの照合結果はそれぞれリンクからたどれます。</p></aside>
+  <footer><p><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/submission/facts.json">試験・配布の記録</a> ／ <a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/data/manifests/source-manifest.json">原本台帳で照合する</a></p><a href="#continuation">再現と更新の手順</a></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>画面、印刷、MCPで何を確かめたのかを、新番丁小学校の既定条件を軸に示します。</p></aside>
 </section>
 
 <section class="slide" id="challenge" aria-labelledby="title-challenge">
   <header>
     <p class="eyebrow">挑戦度</p>
-    <h2 id="title-challenge">集計と割当の根拠を API で返す</h2>
-    <p class="lead">地点を学区に照合した結果を、会合用のカルテと機械で読める応答の両方に載せる。</p>
+    <h2 id="title-challenge">画面とMCPの応答で集計の根拠をたどれる</h2>
   </header>
-  <div class="body split half">
-    <div class="stack">
-      <div class="panel"><h3>座標の扱い</h3><p>事故の度分秒を十進度に変換して学区と照合。単一学区の内部にある事故を確定し、照合結果を判定別に記録する。</p></div>
-      <div class="panel"><h3>集計値と収録範囲を返す</h3><p><code>summary.count</code> は確定件数。<code>summary.gaps</code> は同じ条件での市全体の割当保留等。年ごとの収録状況は <code>available</code>・<code>partial</code>・<code>no_data</code> で示す。</p></div>
+  <div class="body evidence-layout">
+    <div class="evidence-flow">
+      <article class="evidence-start">
+        <h3>画面と印刷カルテ</h3>
+        <p>選んだ条件の件数と事故地点を共有し、保留件数も理由別に読む。</p>
+        <p class="shared-basis">配布データ・MCPも<strong class="keep">同じ計算とデータ版</strong>を使うので、会合で件数と事故根拠IDを照合できる。</p>
+      </article>
+      <div class="evidence-branches">
+        <article>
+          <h3>配布データ（静的JSON）</h3>
+          <p>既定条件のカルテを取得できる。<span class="keep">条件・データ版・出典・事故根拠ID</span>が付く。</p>
+          <a href="https://driedsandwich.github.io/school-area-crash-cards/api/v1/index.json">読み取りAPIの目次</a>
+        </article>
+        <article>
+          <h3>ローカルMCP</h3>
+          <p>AIから学区の一覧、条件を指定したカルテ、共通条件での学区別集計を読み取れる。</p>
+          <a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/README.md#ローカル-mcp">ローカルMCPの接続手順</a>
+        </article>
+      </div>
     </div>
-    <div class="stack">
-      <table class="tools" aria-label="MCPの読み取り用ツール">
-        <thead><tr><th>AI が使う入口</th><th>取得できるもの</th></tr></thead>
-        <tbody>
-          <tr><th scope="row"><code>list_areas</code></th><td>学校種別と学区一覧</td></tr>
-          <tr><th scope="row"><code>area_card</code></th><td>指定した学区・条件のカルテ</td></tr>
-          <tr><th scope="row"><code>compare_areas</code></th><td>指定した学区の同条件集計</td></tr>
-        </tbody>
-      </table>
-      <p class="note">静的 API は既定条件。個別条件は画面と MCP で指定する。AI 向け案内は、条件・データ版・出典・学区 ID と事故根拠 ID を回答に添えるよう指定。</p>
+    <div class="split half evidence-examples">
+      <div><h3>AIへの質問例 <span class="small">検査範囲は<span data-page="sources">11</span>頁</span></h3><p>「新番丁小学校区の朝夕の件数を<br>集計条件と事故根拠ID付きで教えて」</p></div>
+      <div><h3>回答で人が照合する情報</h3><p><a href="https://driedsandwich.github.io/school-area-crash-cards/llms.txt">AI向け案内</a>（llms.txt）は、条件・データ版・出典・学区ID・事故根拠IDを回答に添えるよう示す。</p></div>
     </div>
   </div>
-  <footer><p><a href="../README.md">README のローカル MCP</a> ／ <a href="../site/llms.txt">llms.txt の回答手順</a></p><a href="#sources">公開入口とデータ出典</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>AIが条件を変えて調べるときも、割当の内訳や年別の収録状況を応答で確認できます。回答に条件・データ版・出典・根拠IDを添えれば、読み手が集計を取り直せます。</p></aside>
+  <footer></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>AIへの質問は接続後の例です。画面で読んだ件数を条件や版と一緒に手元で照合できます。</p></aside>
+</section>
+
+<section class="slide" id="continuation" aria-labelledby="title-continuation">
+  <header>
+    <p class="eyebrow">続け方・広げ方</p>
+    <h2 id="title-continuation">公開データの版を見直して次の町へ広げる</h2>
+    <p class="lead">高松市版は原本の取得からカルテの作成まで手順を公開。</p>
+  </header>
+  <div class="body stack">
+    <div class="split">
+      <article class="panel rebuild">
+        <h3>高松市版を作り直す手順</h3>
+        <div class="commands">
+          <code>npm ci</code>
+          <code>npm run prepare:data</code><span>原本を取得・照合</span>
+          <code>npm run build</code><span>カルテを作成</span>
+        </div>
+        <p><strong>更新計画</strong>　警察庁の新版が出たら、制作者が利用条件を確認。取得先と版の記録を更新し、カルテを作り直す。</p>
+      </article>
+      <article class="expansion">
+        <h3>他の町へ差し替えるデータ</h3>
+        <p><a href="https://www.npa.go.jp/publications/statistics/koutsuu/opendata/index_opendata.html">警察庁の本票</a>は全国を対象とする。<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A27-2023.html">小学校区</a> ／ <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A32-2023.html">中学校区</a>にも全国版がある。</p>
+        <p><strong>これからの計画</strong>　本票と学区の抽出処理に対象の町のコードをそれぞれ指定する（収録範囲・利用条件は<span data-page="sources">11</span>頁）。</p>
+      </article>
+    </div>
+    <p class="eyebrow">これからの計画 ／ 関わる人の役割案</p>
+    <div class="workflow">
+      <article><h3>使う人</h3><p>学校・PTAが点検前に候補を出し、<span class="keep">カルテで共有する。</span></p></article>
+      <article><h3>データを出す人</h3><p>警察庁・国土交通省が原本を公開。<span class="keep">学区と利用条件</span>は教育委員会に照会。</p></article>
+      <article><h3>点検する人</h3><p>道路管理者・警察・学校・保護者・自治会が候補地を<span class="keep">現地で確かめる。</span></p></article>
+    </div>
+  </div>
+  <footer><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/README.md#再現と検査">現行版の再現手順</a> <a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/deck/SOURCES.md#data-sources">全国の配布範囲と利用条件の出典</a></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>現行コマンドは台帳で固定した版を再現します。新版への対応と他の町での運用は計画です。</p></aside>
 </section>
 
 <section class="slide" id="sources" aria-labelledby="title-sources">
   <header>
-    <p class="eyebrow">公開先・データ出典</p>
-    <h2 id="title-sources">作品への入口とデータの利用条件</h2>
-    <p class="lead">DriedSandwich が高松市の事故と学区境界を抽出・加工し、空間照合して集計。</p>
+    <p class="eyebrow">出典と補足</p>
+    <h2 id="title-sources">原本と集計の範囲を出典から確かめられる</h2>
+    <p class="lead">DriedSandwich が高松市の事故地点を学区別に集計した。学区の収録範囲・利用条件は自治体ごとに異なる。</p>
   </header>
   <div class="body stack source-layout">
     <div class="split">
       <div class="stack">
-        <div class="panel"><h3>実行サイト</h3><p><a href="https://driedsandwich.github.io/school-area-crash-cards/">学区別事故カルテを開く</a></p></div>
-        <div class="panel"><h3>API・AI向け案内</h3><p class="links"><a href="https://driedsandwich.github.io/school-area-crash-cards/api/v1/index.json">API 目次</a><a href="https://driedsandwich.github.io/school-area-crash-cards/openapi.json">OpenAPI 仕様</a><a href="https://driedsandwich.github.io/school-area-crash-cards/llms.txt">llms.txt</a></p></div>
-        <div class="panel"><h3>ローカル MCP</h3><p><code>npm ci</code> の後、<code>node mcp/server.mjs</code> を実行。標準入出力で接続する。</p></div>
+        <div class="panel"><h3>作品と接続手順</h3><p class="connection-links"><a href="https://driedsandwich.github.io/school-area-crash-cards/">実行サイト</a> <a href="https://driedsandwich.github.io/school-area-crash-cards/api/v1/index.json">読み取りAPI</a> <a href="https://driedsandwich.github.io/school-area-crash-cards/openapi.json">OpenAPI</a> <a href="https://driedsandwich.github.io/school-area-crash-cards/llms.txt">AI向け案内</a></p><p>ローカルMCPの起動<br><code>npm ci</code> → <code>node mcp/server.mjs</code></p></div>
+        <div class="panel"><h3>出典と数値の照合</h3><p class="links small"><span><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/deck/SOURCES.md">公開資料の抜き書き</a> ／</span> <span><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/deck/NUMBERS.md">数値対照表</a> ／</span> <a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/data/manifests/source-manifest.json">原本台帳</a></p></div>
       </div>
       <div class="sources">
         <article>
-          <h3>警察庁「交通事故統計情報のオープンデータ」</h3>
-          <p><span data-fact="scope.file_years.0">2025</span>年本票 ／ 「公共データ利用規約（第<span data-citation="npaTerms">1.0</span>版）」に準拠。</p>
-          <p class="links small"><a href="https://www.npa.go.jp/publications/statistics/koutsuu/opendata/2025/opendata_2025.html">配布ページ</a><a href="https://www.npa.go.jp/rules/index.html">警察庁の利用規約</a></p>
+          <h3>警察庁の交通事故統計情報</h3>
+          <p><span data-fact="scope.file_years.0">2025</span>年本票。公共データ利用規約（第<span data-source="npa-terms">1.0</span>版）に準拠。</p>
+          <p class="links small"><span><a href="https://www.npa.go.jp/publications/statistics/koutsuu/opendata/2025/opendata_2025.html">本票の配布ページ</a> ／</span> <a href="https://www.npa.go.jp/rules/index.html">警察庁の利用規約</a></p>
         </article>
         <article>
-          <h3>国土交通省「国土数値情報」</h3>
-          <p><span data-fact="scope.boundary_sources.0.version" data-also="scope.boundary_sources.1.version">2023</span>年度の小学校区・中学校区は「CC_BY_<span data-citation="mlitTerms">4.0</span>（一部制限）」。高松市は小・中とも「オープンデータ公開」、特記条件「<span data-citation="municipalTerms">2.</span>なし」。</p>
-          <p class="links small"><a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A27-2023.html">小学校区</a><a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A32-2023.html">中学校区</a><a href="https://nlftp.mlit.go.jp/ksj/other/agreement.html">利用規約</a><a href="https://nlftp.mlit.go.jp/ksj/gml/codelist/R5_Terms_of_use_municipality_data.xlsx">自治体別の利用条件表</a></p>
+          <h3>国土交通省の国土数値情報</h3>
+          <p><span data-fact="scope.boundary_sources.0.version" data-also="scope.boundary_sources.1.version">2023</span>年度の小・中学校区は「CC_BY_<span data-source="mlit-terms">4.0</span>（一部制限）」。高松市は<span class="keep">小・中とも</span>「オープンデータ公開」で特記条件はない。</p>
+          <p class="links small"><span><a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A27-2023.html">小学校区</a> ／</span> <span><a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A32-2023.html">中学校区</a> ／</span> <a href="https://nlftp.mlit.go.jp/ksj/gml/codelist/R5_Terms_of_use_municipality_data.xlsx">自治体別の条件表</a></p>
         </article>
-        <article><p>本票・学区境界の初回取得は<span data-fact="data_version.files.0.retrieved_at" data-format="date" data-also="data_version.files.1.retrieved_at data_version.files.2.retrieved_at">2026-11-11</span>（UTC）。原本の識別値は出典台帳に記録。コードは MIT。</p></article>
       </div>
     </div>
     <aside class="supplement" aria-labelledby="title-supplement">
       <h3 id="title-supplement">補足</h3>
       <ul>
-        <li>通学時間帯の全年齢の事故を集計。通学中の事故を把握するには、通学状況を別途確かめる。</li>
-        <li>使用した基準年度の学区境界を、事故発生年と現在の通学区域に照らして確かめる。</li>
-        <li>原データの経緯度で照合。測地基準・観測時点の差や位置誤差が割当に及ぼす影響を確かめる。</li>
-        <li>表示は発生件数。地点の危険度を考える際は交通量と現地の見通し・横断環境を確かめる。</li>
+        <li>本票は年齢が大まかな区分のため全年齢を集計する。児童・通学中の事故を調べるには年齢や通学状況が分かる資料を別途用いる。</li>
+        <li>元データの中学校区が重なる場所でも、境界線に近ければ「境界付近」を優先する。事故発生時と現在の学区は自治体の資料で確かめる。</li>
+        <li>境界付近は線への近さを示し、事故座標の位置誤差は補正していない。道路と学校の位置は手元の地図で確かめる。</li>
+        <li>MCPの応答までを検査した。AIの回答は事故根拠IDで人が照合する。学校・PTAでの利用と効果の把握は今後の計画。</li>
+        <li>件数を手掛かりに現地で交通量や見通しを確かめる。画面のメモはページを閉じる前に印刷して残す。</li>
+        <li>データ版の地名に続く値を、本票・小学校区・中学校区の順に原本台帳の照合値（ハッシュ）の先頭と見比べる。</li>
       </ul>
     </aside>
   </div>
-  <footer><p><a href="../README.md#計算の条件と範囲">README</a> ／ <a href="../submission/facts.json">集計の前提</a> ／ <a href="../THIRD_PARTY_NOTICES.md">第三者の権利表示</a> ／ <a href="../data/manifests/source-manifest.json">出典・取得・ハッシュの台帳</a></p><p>DriedSandwich</p></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>作品の公開先とAPI、AI向け案内を案内します。ローカルMCPの接続手順と、使用したデータの配布元・利用条件もこの頁から確認できます。</p></aside>
+  <footer><p><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/README.md#計算の条件と範囲">計算の条件</a> ／ <a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/submission/facts.json">集計の記録</a> ／ <a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/THIRD_PARTY_NOTICES.md">第三者の権利表示</a></p><p>コードはMITライセンス</p></footer>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>公開先と出典を案内し、カルテの件数と現地で判断する範囲を伝えます。</p></aside>
 </section>
 </main>
 

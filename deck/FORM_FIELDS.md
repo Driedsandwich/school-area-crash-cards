@@ -2,36 +2,36 @@
 
 ## 作品概要
 
-高松市の学校・PTAが、通学路点検前に地図と件数を共有する学区別事故カルテです。2023年度の小学校区50・中学校区22を収録。2025年の祝日を除く平日の朝夕に、歩行者・自転車・駆動補助機付自転車が関わった全年齢の事故176件を市全体で集計し、学区ごとの事故地点を地図で確認できます。既定条件のカルテはA4縦1頁で印刷できます。
+高松市の学校・PTAが通学路点検の前に使う学区別事故カルテです。学校名を選ぶと、平日の朝夕に歩行者・自転車などが関わった人身事故を地図と件数で確認できます。警察庁の事故記録では年齢が大まかな区分のため、該当する事故を全年齢で集計します。地図と現地確認欄・メモを印刷して会合や点検に持ち寄れます。
 
-（字数：165字、空白を除く）
-<!-- facts: 2023=scope.boundary_sources.0.version 50=counts.area_count.es 22=counts.area_count.jh 2025=assumptions.conditions.years.from 176=counts.default_filter.takamatsu_count A4=headline_candidates.1.counted|paper 1=delivery.default_print_pages_a4 -->
+（字数：147字、空白込み）
+<!-- facts: -->
 
-出典　[集計・印刷の記録](../submission/facts.json)・[使用データと利用条件](../README.md#出典と利用条件)
+出典　[操作・集計条件](../README.md#ブラウザーで使う) ／ [印刷の記録](../submission/screens/check.json)
 
 ## 実用度
 
-点検前の会合では、新番丁小学校区の確定15件（朝7件・夕8件）のように、事故地点の分布と時間帯を確認できます。カルテの学区境界と事故地点を道路地図や通学経路の資料に照らし、見通しや横断を待つ場所を議題にします。「現地確認」とメモを印刷し、点検当日に持参できます。
+高松市の計画では、通学路の定期合同点検は小学校区ごとに十年に一回程度です。新番丁小学校区では、2025年の平日朝夕（祝日を除く）に歩行者・自転車などが関わった人身事故15件の地点を手元の通学路の地図と見比べ、経路上やその近くを点検候補にできます。見通しや横断を待つ場所を確かめる観点もメモに残せます。
 
-（字数：131字、空白を除く）
-<!-- facts: 15=counts.example.count 7=counts.example.by_time_band.0.count 8=counts.example.by_time_band.1.count -->
+（字数：150字、空白込み）
+<!-- facts: 2025=assumptions.conditions.years.from 15=counts.example.count -->
 
-出典　[件数の記録](../submission/facts.json)・[「現地確認」の画面](../submission/screens/card-1440.png)
+出典　[高松市の点検資料の抜き書き](SOURCES.md#problem-sources) ／ [学区の集計記録](../submission/facts.json)
 
 ## 完成度
 
-既定条件のカルテ72ファイルと静的API76ファイルを配布。npm testで4ファイルの80試験が通過し、型検査も通過しました。画面幅390pxで横はみ出し0、既定条件のA4印刷は1頁と確認しました。原本の出典・取得日時・ハッシュは台帳でたどれます。
+国土交通省のデータに載る高松市の小学校区50・中学校区22すべてのカルテを配布しています。新番丁小学校の既定条件では、画面・配布データ（静的JSON）・AIから集計を呼ぶ窓口（MCP）の応答で件数と事故根拠ID（事故記録を特定する番号）が一致しました。既定の印刷はA4縦1頁です。検査記録では座標変換・学区別集計・配布データとの照合などの80件の試験と型検査を通過しました。
 
-（字数：125字、空白を除く）
-<!-- facts: 72=delivery.card_files 76=delivery.api_files 4=tests.files 80=tests.passed 390=delivery.overflow_390_px|width-key 0=delivery.overflow_390_px A4=headline_candidates.1.counted|paper 1=delivery.default_print_pages_a4 -->
+（字数：187字、空白込み）
+<!-- facts: 50=counts.area_count.es 22=counts.area_count.jh A4=headline_candidates.1.counted|paper 1=delivery.default_print_pages_a4 80=tests.passed -->
 
-出典　[配布・試験の記録](../submission/facts.json)・[画面・印刷の検査](../submission/screens/check.json)・[出典台帳](../data/manifests/source-manifest.json)
+出典　[配布・試験の記録](../submission/facts.json) ／ [画面と印刷の検査](../submission/screens/check.json) ／ [MCPの一致試験](../test/mcp.test.mjs)
 
 ## 挑戦度
 
-事故地点を小・中の学区境界と別々に照合し、単一学区の内部にある事故を確定します。照合結果は判定別に記録します。静的APIで既定条件、ローカルMCPで指定した条件の集計を取得できます。AI向け案内では、回答に集計条件・データ版・出典・学区ID・事故根拠IDを添える手順を示しています。
+先行例には学区の地図やデータ出力があります。本作では発生年・曜日・時間帯・形態（当事者の種類）をそろえた学区別集計を現地確認欄とともに印刷できます。画面・配布データ・MCPは同じ計算とデータ版を使い、会合でも既定条件の件数と事故根拠IDを照合できます。原本の照合からカルテ作成までの手順を公開しており、今後は新版と他の町のデータにも対応する計画です。
 
-（字数：141字、空白を除く）
-<!-- facts: -->
+（字数：175字、空白込み）
+<!-- facts:  -->
 
-出典　[照合の条件](../README.md#計算の条件と範囲)・[AI向け案内](../site/llms.txt)
+出典　[先行例と全国配布の出典](SOURCES.md) ／ [現行版の再現手順](../README.md#再現と検査) ／ [AI向け案内](https://driedsandwich.github.io/school-area-crash-cards/llms.txt)
