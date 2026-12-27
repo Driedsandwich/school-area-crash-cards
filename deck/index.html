@@ -609,22 +609,22 @@ main { counter-reset: slide; }
 <section class="slide" id="comparison" aria-labelledby="title-comparison">
   <header>
     <p class="eyebrow">先行例との比較</p>
-    <h2 id="title-comparison">事故地図を学校とPTAの会合準備につなげる</h2>
-    <p class="lead">発生年・曜日・時間帯・形態をそろえて学区の件数を比べ、現地確認欄とメモ付きの印刷カルテにまとめる。</p>
+    <h2 id="title-comparison">条件を変えた学区の件数と確認欄をまとめて印刷する</h2>
+    <p class="lead">発生年・平日だけか・時間帯・形態を画面で変え、その条件の学区別の件数を現地確認欄とメモ付きのカルテにする。</p>
   </header>
   <div class="body stack">
     <table class="comparison" aria-label="先行例の公開説明との比較">
       <thead><tr><th scope="col">名</th><th scope="col">公開の説明で確かめた機能</th><th scope="col">この作品でできること</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><a href="https://www.city.takamatsu.kagawa.jp/smph/kurashi/kurashi/koutsu/anzen/koutsu/shiryo.html">香川県警 犯罪・不審者・<br>交通事故マップ</a></th><td>県内の過去の事故を地図で検索・閲覧。</td><td>学校名で開き、<strong class="keep">地図と確認欄をまとめて印刷。</strong></td></tr>
-        <tr><th scope="row"><a href="https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/anzen/kodomo_tsugakuro.html">横浜市<br>こども・安全安心マップ</a></th><td>小中学生が関わる人身事故と<span class="keep">小・中学校区</span>を地図に表示。</td><td>全年齢を集計し、<strong>学区を確定できない件数</strong>も<span class="keep">理由別に示す。</span></td></tr>
+        <tr><th scope="row"><a href="https://www.pref.aichi.jp/police/syokai/sho/ichinomiya/gakku.html">愛知県警一宮署<br>小学校区別交通安全マップ</a></th><td>歩行者・自転車の事故地点と、学区の<span class="keep">時間帯・年齢・当事者別の分析</span>を配布。</td><td><strong>条件を画面で変え、</strong>その条件の件数と地図を<span class="keep">学区ごとに印刷。</span></td></tr>
+        <tr><th scope="row"><a href="https://github.com/shiwaku/npa-traffic-accident-analytics">npa-traffic-accident-<br>analytics</a></th><td>警察庁の事故データを<span class="keep">AIとの対話で集計・地図化（MCP）。</span><span class="keep">通学路の合同点検も用途に挙げる。</span></td><td><strong>学区別の件数と事故根拠ID</strong>を画面と<span class="keep">MCPで返す。既定条件は配布データでも照合。</span></td></tr>
         <tr><th scope="row"><a href="https://www.esrij.com/articles/case-studies/106738/">三重県警<br>交通事故状況公開システム</a></th><td>小学生の保護者を想定したスマホ地図、条件検索、データ出力（<span data-source="mie-case-year">2018</span>年掲載）。</td><td>学区の地図に見通しや横断待ちの<span class="keep"><strong>確認欄とメモ</strong>を添える。</span></td></tr>
-        <tr><th scope="row"><a href="https://www.ttri.or.jp/reserch/">豊田都市交通研究所<br>豊田市交通事故データ調査</a></th><td><span data-source="toyota-school-areas">75</span>小学校区の事故地図と、<span class="keep">事故データベースを作成。</span></td><td>学区別の件数と事故根拠IDを<span class="keep">配布データ（<strong>静的JSON</strong>）</span>とAIから集計を呼ぶ窓口（<strong>MCP</strong>）でも確認できる。</td></tr>
+        <tr><th scope="row"><a href="https://www.city.takamatsu.kagawa.jp/smph/kurashi/kurashi/koutsu/anzen/koutsu/shiryo.html">香川県警 犯罪・不審者・<br>交通事故マップ</a></th><td>県内の過去の事故を地図で検索・閲覧。</td><td>学校名で開き、<strong class="keep">地図と確認欄をまとめて印刷。</strong></td></tr>
       </tbody>
     </table>
   </div>
   <footer><p>出典 各行の公開説明</p><a href="https://github.com/Driedsandwich/school-area-crash-cards/blob/main/deck/SOURCES.md#comparison-sources">引用と閲覧記録</a></footer>
-  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>検索、学区の重ね合わせ、データ出力、学区別地図はいずれも先行例で確認しました。本作の訴求点は会合に合わせた使い方と、集計の根拠まで渡す組み合わせです。</p></aside>
+  <aside class="speaker-notes" hidden><h3>発表者メモ</h3><p>学区別の事故分析の配布は愛知県警一宮署、警察庁の事故データをAIから集計する仕組みはnpa-traffic-accident-analyticsが先行例です。本作で見てほしい点は、条件を変えた学区別のカルテを現地確認欄とともに印刷でき、その集計に使った事故の根拠IDまで照合できる所です。</p></aside>
 </section>
 
 <section class="slide" id="utility" aria-labelledby="title-utility">

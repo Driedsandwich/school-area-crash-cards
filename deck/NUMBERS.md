@@ -40,8 +40,7 @@ p は資料内の頁順。応募欄の数値は欄名で示す。同じ数値で
 | p5 | 0件 | submission/facts.json · `counts.default_filter.takamatsu_assignment_by_kind.es.no_coordinate` | `0` |
 | p5 | 0件 | submission/facts.json · `counts.default_filter.takamatsu_assignment_by_kind.jh.no_coordinate` | `0` |
 | p5 | 11頁 | [index.html](index.html#sources) · スライドの順序 | `11` |
-| p6 | 2018年 | [SOURCES.md L37](SOURCES.md#mie-case-year) | `"2018"` |
-| p6 | 75小学校区 | [SOURCES.md L39](SOURCES.md#toyota-school-areas) | `"75"` |
+| p6 | 2018年 | [SOURCES.md L40](SOURCES.md#mie-case-year) | `"2018"` |
 | p7（画面引用） | 2025 | submission/facts.json · `assumptions.conditions.years.from` | `2025` |
 | p7（画面引用） | 07:00 | submission/facts.json · `assumptions.conditions.time_bands.0.start` | `"07:00"` |
 | p7（画面引用） | 09:00 | submission/facts.json · `assumptions.conditions.time_bands.0.end` | `"09:00"` |
@@ -66,10 +65,10 @@ p は資料内の頁順。応募欄の数値は欄名で示す。同じ数値で
 | p9 | 11頁 | [index.html](index.html#sources) · スライドの順序 | `11` |
 | p10 | 11頁 | [index.html](index.html#sources) · スライドの順序 | `11` |
 | p11 | 2025年本票 | submission/facts.json · `scope.file_years.0` | `2025` |
-| p11 | 1.0 | [SOURCES.md L51](SOURCES.md#npa-terms) | `"1.0"` |
+| p11 | 1.0 | [SOURCES.md L54](SOURCES.md#npa-terms) | `"1.0"` |
 | p11 | 2023年度 | submission/facts.json · `scope.boundary_sources.0.version` | `"2023"` |
 | p11 | 2023年度 | submission/facts.json · `scope.boundary_sources.1.version` | `"2023"` |
-| p11 | 4.0 | [SOURCES.md L53](SOURCES.md#mlit-terms) | `"4.0"` |
+| p11 | 4.0 | [SOURCES.md L56](SOURCES.md#mlit-terms) | `"4.0"` |
 | 実用度 | 2025 | submission/facts.json · `assumptions.conditions.years.from` | `2025` |
 | 実用度 | 15 | submission/facts.json · `counts.example.count` | `15` |
 | 完成度 | 50 | submission/facts.json · `counts.area_count.es` | `50` |

@@ -31,6 +31,9 @@
 
 比較は各公開ページで読んだ範囲。各行の「この作品が加える所」は本作での使い方と実装を示す。
 
+- **愛知県警一宮署「一宮市小学校区別交通安全マップ」**。頁の説明は「過去３年間（平成３０年～令和２年）の歩行者・自転車の交通事故の発生場所」と「学区の時間帯・年齢・当事者別の交通事故分析」。学区ごとの PDF を配る。読んだのは掲載頁の説明まで（2026-12-25閲覧）。[一宮署の掲載頁](https://www.pref.aichi.jp/police/syokai/sho/ichinomiya/gakku.html)
+- **npa-traffic-accident-analytics**。README は「警察庁交通事故統計オープンデータ」を GeoParquet で公開し「Claude との対話で集計・可視化する」と説明する。利用例の文書は通学路の合同点検を挙げ、「学校から半径◯m以内」の事故を答えられる問いとする（2026-12-25閲覧）。[制作者の README](https://github.com/shiwaku/npa-traffic-accident-analytics) ／ [利用例](https://github.com/shiwaku/npa-traffic-accident-analytics/blob/main/docs/USE_CASES.md)
+- **米国 TIMS「Safe Routes to School Crash Map Viewer」**。学校からの距離で歩行者・自転車の事故を絞り、地図・集計・事故一覧を印刷できる（原文「Generates a report with the map view, summary statistics, and crash list.」、2026-12-25閲覧）。比較表には学区で数える国内の例と警察庁データの例を採用した。[TIMS の説明](https://tims.berkeley.edu/help/tools/analysis/srts-viewer.php)
 - **香川県警「犯罪・不審者・交通事故マップ」**。市の案内原文は「香川県内の過去の交通事故情報を検索・閲覧することができます。」。公開マップも開き、表題と交通事故情報の問合せ先を確認した。[高松市の案内](https://www.city.takamatsu.kagawa.jp/smph/kurashi/kurashi/koutsu/anzen/koutsu/shiryo.html) ／ [香川県警の公開マップ](https://map.police.kagawa.dsvc.jp/)
 - **横浜市「こども・安全安心マップ」**。案内は「小学生・中学生が関係した人身交通事故」を扱う。地図には「小学校、中学校の通学区域」を表示できるとしている。[横浜市の案内](https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/anzen/kodomo_tsugakuro.html)
 <a id="mie-case-year"></a>
@@ -58,5 +61,5 @@
 
 - 既定条件・件数・配布範囲は[集計と試験の記録](../submission/facts.json)。新番丁小学校の画面と静的 API の照合および印刷結果は[ブラウザー検査記録](../submission/screens/check.json)。画面引用は同梱の実行画面。
 - 地図の範囲は README の「地図は経緯度を局所投影した SVG で、背景の道路や学校の位置は載せていません。」。学区の重なりは元の境界データにあり、作品は複数の学区に入る事故を別に集計する。[README の「計算の条件と範囲」](../README.md#計算の条件と範囲)
-- AI 向け案内の「日本語」では「回答には `conditions`（発生年、曜日、時刻、形態）と `data_version`（取得日、SHA-256の先頭12桁）、出典、対応する `area_id`・`crash_id` を添える。」。公開版と同梱版の記載は一致する。[公開の llms.txt](https://driedsandwich.github.io/school-area-crash-cards/llms.txt) ／ [同梱の llms.txt](../site/llms.txt)
+- AI 向け案内の「日本語」では「回答には `conditions`（発生年、平日だけか、時刻、形態）と `data_version`（取得日、SHA-256の先頭12桁）、出典、対応する `area_id`・`crash_id` を添える。」。公開版と同梱版の記載は一致する。[公開の llms.txt](https://driedsandwich.github.io/school-area-crash-cards/llms.txt) ／ [同梱の llms.txt](../site/llms.txt)
 - 使用した原本の版・取得日時・ハッシュは[出典台帳](../data/manifests/source-manifest.json)。再現コマンドと条件は [README の「再現と検査」](../README.md#再現と検査)。原本の入手先・期待する版とハッシュは[計算用の原本台帳](../packages/crash-core/data/manifest.json)。現行コマンドは固定した版の再現用で、更新データを自動選択する処理はない。
